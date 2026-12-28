@@ -1,9 +1,7 @@
-# CareMi storefront
+# Skin Rosy storefront
 
-Korean skincare (K-beauty) e-commerce for Bangladesh. Built 2026-10-26 from the Shahi Bazaar codebase (cart, checkout, coupons, couriers, call center, landing pages, RBAC Tabler admin unchanged); storefront, catalogue model and branding are new.
-Client resources: `C:\Users\Nur\Desktop\caremi` (developer brief PDF, agreement draft, homepage and admin mockups).
-Live since 2026-11-05 as **Shohojkena** on https://shohojkena.com (cPanel user shohojkena): app ~/shohojkena_app, public folder public_html/sk_site, MySQL `shohojkena_skshop`. Seller panel URL is /seller (the host blocks /vendor/* for the old app in public_html). Deploy: build with `composer install --no-dev`, upload over WebDAV, run a token runner placed in public_html/sk_site, delete it after. Never touch the other sites on that account (tanhabagfashionbd.com, mimiscosmeticscreation.com, shopnerhut.xyz) or caremi.marketleadbd.com.
-Footer credit on this project is "Developed by Nur." (user's choice, 2026-11-05), not the Fara IT team credit, on the site, landing pages, admin, admin login, seller panel and README.
+Korean skincare (K-beauty) e-commerce for Bangladesh. Rebranded from CareMi to Skin Rosy.
+Developer credit: "Developed by Nur (github.com/nur949)" across site, admin, login, seller panel and documentation.
 
 ## Run locally
 - Laravel 13, PHP 8.3, MySQL db `caremi`, port 8180: `php artisan serve --port=8180`.
@@ -37,7 +35,7 @@ Footer credit on this project is "Developed by Nur." (user's choice, 2026-11-05)
 - Real product photos, logo, contact details (hotline/email/bKash numbers in settings are placeholders), prices to confirm.
 - Brief Phase 2: Skin Finder quiz, bundles, landing page builder, loyalty. Card gateway (SSLCommerz) not wired; checkout has COD, bKash, Nagad manual.
 - Models inherited from Shahi still use `$guarded`; the new models use `$fillable`.
-- Not deployed.
+- Deployed on https://caremi.shohojkena.com (cPanel user `shohojkena`): app `~/caremi_app`, public folder `~/caremi_public`, MySQL `shohojkena_caremi`. Uses PHP 8.4 (ea-php84). Admin credentials: `admin@caremi.com.bd` or `admin@shohojkena.com` (password `CareMi@2026`).
 
 ## Wholesale and multi-vendor marketplace (2026-11-05, local only)
 - Retail is the default everywhere: home, shop, product pages, the main cart and the AI chat always show retail prices, for every shopper and guests.

@@ -26,7 +26,7 @@
     <div class="pcard-media">
         <a href="{{ $url }}" tabindex="-1" aria-hidden="true">
             @if ($product->image)
-                <img src="{{ media($product->image) }}" alt="{{ trim(($product->brand ? $product->brand.' ' : '').$product->name) }}" loading="lazy" width="400" height="400" class="pcard-img">
+                <img src="{{ media($product->image) }}" alt="" loading="lazy" width="400" height="400" class="pcard-img">
             @endif
             @if ($product->hover_image)
                 <img src="{{ media($product->hover_image) }}" alt="" loading="lazy" width="400" height="400" class="pcard-img-alt">
@@ -48,30 +48,27 @@
         @elseif ($low)
             <p class="pcard-low">Only {{ $product->stock }} left</p>
         @endif
-        {{-- Price and the cart action share one row, which keeps the card short. --}}
-        <div class="pcard-foot">
-            <div class="pcard-price">
-                <strong data-v-price>{{ money($product->final_price) }}</strong>
-                <del data-v-del @unless ($product->on_sale) style="display:none" @endunless>{{ $product->on_sale ? money($product->price) : '' }}</del>
-                @if ($product->on_sale && ($badge[1] ?? null) !== 'flag-sale')<span class="pcard-pct">-{{ $product->discount_percent }}%</span>@endif
-            </div>
+        <div class="pcard-price">
+            <strong data-v-price>{{ money($product->final_price) }}</strong>
+            <del data-v-del @unless ($product->on_sale) style="display:none" @endunless>{{ $product->on_sale ? money($product->price) : '' }}</del>
+            @if ($product->on_sale && ($badge[1] ?? null) !== 'flag-sale')<span class="pcard-pct">-{{ $product->discount_percent }}%</span>@endif
+        </div>
 
-            <div class="pcard-cta">
-                @if (! $product->in_stock)
-                    <a href="{{ $url }}" class="pcard-act is-quiet" aria-label="Notify me when {{ $product->name }} is back" title="Notify me">{!! icon('bell') !!}</a>
-                @elseif (count($variants) > 1)
-                    <a href="{{ $url }}" class="pcard-act" aria-label="Choose a size of {{ $product->name }}" title="Choose size">{!! icon('cart') !!}</a>
-                @else
-                    <div class="pcard-cart" x-data="cardCart" data-key="{{ $cartKey }}" data-id="{{ $product->id }}" data-variant="{{ $firstVariant }}" data-qty="{{ $inCart }}" data-max="{{ min($product->stock, 20) }}">
-                        <button type="button" class="pcard-act" x-show="isZero" x-on:click="add" x-bind:class="busyClass" aria-label="Add {{ $product->name }} to cart" title="Add to cart" @if ($inCart) style="display:none" @endif>{!! icon('cart') !!}</button>
-                        <div class="stepper" x-show="hasQty" x-bind:class="busyClass" @unless ($inCart) style="display:none" @endunless>
-                            <button type="button" x-on:click="dec" aria-label="One less">{!! icon('minus') !!}</button>
-                            <b x-text="qty">{{ $inCart }}</b>
-                            <button type="button" x-on:click="inc" x-bind:disabled="atMax" aria-label="One more">{!! icon('plus') !!}</button>
-                        </div>
+        <div class="pcard-cta">
+            @if (! $product->in_stock)
+                <a href="{{ $url }}" class="btn btn-quiet btn-block btn-sm">Notify me</a>
+            @elseif (count($variants) > 1)
+                <a href="{{ $url }}" class="btn btn-block btn-sm">{!! icon('cart') !!} Choose Size</a>
+            @else
+                <div class="pcard-cart" x-data="cardCart" data-key="{{ $cartKey }}" data-id="{{ $product->id }}" data-variant="{{ $firstVariant }}" data-qty="{{ $inCart }}" data-max="{{ min($product->stock, 20) }}">
+                    <button type="button" class="btn btn-block btn-sm" x-show="isZero" x-on:click="add" x-bind:class="busyClass" @if ($inCart) style="display:none" @endif>{!! icon('cart') !!} Add to Cart</button>
+                    <div class="stepper" x-show="hasQty" x-bind:class="busyClass" @unless ($inCart) style="display:none" @endunless>
+                        <button type="button" x-on:click="dec" aria-label="One less">{!! icon('minus') !!}</button>
+                        <b x-text="qty">{{ $inCart }}</b>
+                        <button type="button" x-on:click="inc" x-bind:disabled="atMax" aria-label="One more">{!! icon('plus') !!}</button>
                     </div>
-                @endif
-            </div>
+                </div>
+            @endif
         </div>
     </div>
 </article>

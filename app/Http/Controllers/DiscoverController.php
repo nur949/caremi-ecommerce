@@ -54,7 +54,7 @@ class DiscoverController extends Controller
     /** Popup for a reel: the clip beside its product, loaded by the quick view modal. */
     public function reelQuick(Reel $reel)
     {
-        abort_unless($reel->is_active && $reel->video && $reel->product_id, 404);
+        abort_unless($reel->is_active && ($reel->video || $reel->youtube_url) && $reel->product_id, 404);
         $product = Product::active()->whereKey($reel->product_id)->with(['images', 'brandModel'])->firstOrFail();
 
         return view('site.partials.reel-quick', compact('reel', 'product'));

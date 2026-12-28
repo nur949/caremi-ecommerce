@@ -8,7 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
 /**
- * Orders that include this vendor's products. Shohojkena delivers, so vendors see what to pack
+ * Orders that include this vendor's products. Skin Rosy delivers, so vendors see what to pack
  * and the order status, not the shopper's phone or address.
  */
 class OrderController extends Controller

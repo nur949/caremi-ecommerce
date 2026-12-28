@@ -70,6 +70,8 @@ Route::prefix(config('app.admin_path'))->name('admin.')->group(function () {
         Route::get('product-customers', [Admin\ProductCustomerController::class, 'index'])->name('product-customers.index');
         Route::get('product-customers/export', [Admin\ProductCustomerController::class, 'export'])->name('product-customers.export');
         Route::get('reports', [Admin\ReportController::class, 'index'])->name('reports');
+        Route::get('products', [Admin\ResourceController::class, 'index'])->defaults('resource', 'products')->name('products.index');
+        Route::get('products/create', [Admin\ResourceController::class, 'create'])->defaults('resource', 'products')->name('products.create');
         Route::get('products-import', [Admin\ProductImportController::class, 'index'])->name('products.import');
         Route::post('products-import', [Admin\ProductImportController::class, 'store'])->name('products.import.store')->middleware('throttle:10,1');
         Route::post('products-import/{import}/run', [Admin\ProductImportController::class, 'run'])->name('products.import.run')->middleware('throttle:240,1');
@@ -141,6 +143,7 @@ Route::prefix(config('app.admin_path'))->name('admin.')->group(function () {
         Route::delete('permissions/{permission}', [Admin\PermissionController::class, 'destroy'])->name('permissions.destroy');
 
         Route::delete('product-images/{id}', [Admin\ResourceController::class, 'deleteImage'])->name('product-images.destroy');
+        Route::post('looks/detect-pins', [Admin\LookController::class, 'detectPins'])->name('looks.detect-pins');
 
         Route::get('r/{resource}', [Admin\ResourceController::class, 'index'])->name('resource.index');
         Route::get('r/{resource}/create', [Admin\ResourceController::class, 'create'])->name('resource.create');

@@ -21,7 +21,7 @@
 <div class="dash-head">
   <div>
     <h1 class="dash-title">Welcome back, {{ \Illuminate\Support\Str::words($user->name, 2, '') }}</h1>
-    <p class="dash-sub">Here's what's happening with {{ setting('site_name', 'Shohojkena') }} today.</p>
+    <p class="dash-sub">Here's what's happening with {{ setting('site_name', 'Skin Rosy') }} today.</p>
   </div>
   <form method="GET" class="dash-range">
     <label class="visually-hidden" for="dash-days">Date range</label>
@@ -151,19 +151,15 @@
 <script nonce="{{ $cspNonce ?? '' }}">
 (function () {
   var taka = function (v) { return '৳ ' + Math.round(v).toLocaleString('en-IN'); };
-  // Theme colours come from the page, so the charts match light and dark mode.
-  var css = getComputedStyle(document.documentElement);
-  var tone = function (name, fallback) { return css.getPropertyValue(name).trim() || fallback; };
-  var primary = tone('--tblr-primary', '#B03A62'), surface = tone('--tblr-bg-surface', '#fff'), ink = tone('--tblr-body-color', '#111'), muted = tone('--tblr-secondary', '#6b7280');
   new ApexCharts(document.getElementById('salesChart'), {
     chart: { type: 'area', height: 250, toolbar: { show: false }, fontFamily: 'inherit', zoom: { enabled: false } },
     series: [{ name: 'Sales', data: @json($chart->pluck('s')) }],
-    xaxis: { categories: @json($chart->pluck('d')), tickAmount: 9, labels: { rotate: 0 }, axisBorder: { show: false }, axisTicks: { show: false } },
-    yaxis: { min: 0, forceNiceScale: true, labels: { formatter: function (v) { return v >= 1000 ? Math.round(v / 1000) + 'K' : Math.round(v); } } },
-    colors: [primary], stroke: { curve: 'smooth', width: 2.5 },
+    xaxis: { categories: @json($chart->pluck('d')), tickAmount: 9, labels: { rotate: 0, style: { colors: '#6b7280' } }, axisBorder: { show: false }, axisTicks: { show: false } },
+    yaxis: { min: 0, forceNiceScale: true, labels: { formatter: function (v) { return v >= 1000 ? Math.round(v / 1000) + 'K' : Math.round(v); }, style: { colors: '#6b7280' } } },
+    colors: ['#1f8a3b'], stroke: { curve: 'smooth', width: 2.5 },
     fill: { type: 'gradient', gradient: { opacityFrom: .28, opacityTo: .02 } },
-    markers: { size: 3.5, colors: [surface], strokeColors: primary, strokeWidth: 2 },
-    dataLabels: { enabled: false },
+    markers: { size: 3.5, colors: ['#fff'], strokeColors: '#1f8a3b', strokeWidth: 2 },
+    grid: { borderColor: '#eef0ee', strokeDashArray: 0 }, dataLabels: { enabled: false },
     tooltip: { y: { formatter: taka } },
     responsive: [{ breakpoint: 640, options: { xaxis: { tickAmount: 4 }, markers: { size: 0 } } }]
   }).render();
@@ -174,9 +170,9 @@
     labels: {!! $donutTotal ? json_encode(collect($donut)->pluck(0)->values()) : '["No orders"]' !!},
     colors: {!! $donutTotal ? json_encode(collect($donut)->pluck(1)->values()) : '["#E9ECEA"]' !!},
     tooltip: { enabled: {{ $donutTotal ? 'true' : 'false' }} },
-    legend: { show: false }, dataLabels: { enabled: false }, stroke: { width: 2, colors: [surface] },
-    plotOptions: { pie: { donut: { size: '68%', labels: { show: true, name: { show: true, offsetY: 18, color: muted }, value: { offsetY: -14, fontSize: '26px', fontWeight: 700, color: ink },
-      total: { show: true, showAlways: true, label: 'Orders', color: muted, formatter: function () { return '{{ $donutTotal }}'; } } } } } },
+    legend: { show: false }, dataLabels: { enabled: false }, stroke: { width: 2 },
+    plotOptions: { pie: { donut: { size: '68%', labels: { show: true, name: { show: true, offsetY: 18, color: '#6b7280' }, value: { offsetY: -14, fontSize: '26px', fontWeight: 700, color: '#111' },
+      total: { show: true, showAlways: true, label: 'Orders', color: '#6b7280', formatter: function () { return '{{ $donutTotal }}'; } } } } } },
     noData: { text: '' }
   }).render();
 })();

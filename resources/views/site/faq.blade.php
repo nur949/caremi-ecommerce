@@ -1,13 +1,5 @@
 @extends('layouts.site')
 @section('title', 'Frequently Asked Questions')
-@section('description', 'Answers about delivery, cash on delivery, bKash and Nagad payment, returns and product authenticity at '.setting('site_name', 'Shohojkena').'.')
-@push('head')
-    <script type="application/ld+json" nonce="{{ $cspNonce ?? '' }}">{!! json_encode([
-        '@context' => 'https://schema.org',
-        '@type' => 'FAQPage',
-        'mainEntity' => $faqs->map(fn ($f) => ['@type' => 'Question', 'name' => $f->question, 'acceptedAnswer' => ['@type' => 'Answer', 'text' => $f->answer]])->values()->all(),
-    ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) !!}</script>
-@endpush
 
 @section('content')
 <section class="page-head">

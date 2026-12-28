@@ -23,13 +23,6 @@
             <button type="button" data-pane="orders" class="active" x-on:click="pick">{!! icon('receipt') !!} My orders <span>{{ $orders->total() }}</span></button>
             <button type="button" data-pane="profile" x-on:click="pick">{!! icon('user') !!} Profile and address</button>
             <button type="button" data-pane="password" x-on:click="pick">{!! icon('lock') !!} Password</button>
-            @if (setting('wholesale_enabled', '0') === '1')
-                @if ($customer->isWholesale())
-                    <a href="{{ route('wholesale.dashboard') }}">{!! icon('building') !!} Wholesale dashboard</a>
-                @elseif ($customer->wholesale_status === 'pending')
-                    <a href="{{ route('wholesale') }}">{!! icon('clock') !!} Wholesale: under review</a>
-                @endif
-            @endif
             <a href="{{ route('wishlist') }}">{!! icon('heart') !!} Wishlist</a>
             <a href="{{ route('returns') }}">{!! icon('refresh') !!} Return or exchange</a>
         </aside>

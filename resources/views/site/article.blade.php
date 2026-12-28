@@ -12,8 +12,8 @@
         'image' => media($article->image),
         'datePublished' => $article->published_at?->toIso8601String(),
         'dateModified' => $article->updated_at?->toIso8601String(),
-        'author' => ['@type' => 'Organization', 'name' => $article->author ?: setting('site_name', 'Shohojkena')],
-        'publisher' => ['@type' => 'Organization', 'name' => setting('site_name', 'Shohojkena')],
+        'author' => ['@type' => 'Organization', 'name' => $article->author ?: setting('site_name', 'Skin Rosy')],
+        'publisher' => ['@type' => 'Organization', 'name' => setting('site_name', 'Skin Rosy')],
         'mainEntityOfPage' => $article->url,
     ]), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) !!}</script>
 @endpush
@@ -24,7 +24,7 @@
         <a href="{{ route('journal', ['category' => $article->category]) }}" class="post-cat">{{ $article->category_label }}</a>
         <h1>{{ $article->title }}</h1>
         @if ($article->excerpt)<p class="article-lead">{{ $article->excerpt }}</p>@endif
-        <p class="post-meta">{{ $article->author ?: 'Shohojkena Team' }} &middot; {{ $article->published_at?->timezone('Asia/Dhaka')->format('d M Y') }} &middot; {{ $article->read_minutes }} min read</p>
+        <p class="post-meta">{{ $article->author ?: 'Skin Rosy Team' }} &middot; {{ $article->published_at?->timezone('Asia/Dhaka')->format('d M Y') }} &middot; {{ $article->read_minutes }} min read</p>
     </header>
     @if ($article->image)
         <figure class="wrap article-cover"><img src="{{ media($article->image) }}" alt="" width="1400" height="788"></figure>

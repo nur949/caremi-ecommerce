@@ -15,7 +15,7 @@
     <div class="wrap contact-grid">
         <div>
             <span class="eyebrow">Get in touch</span>
-            <h2 class="title-md">Talk to the Shohojkena team</h2>
+            <h2 class="title-md">Talk to the CareMi team</h2>
             @if ($page?->content)<div class="prose" style="margin:0;font-size:16px">{!! $page->content !!}</div>@endif
             <div class="contact-list">
                 @if ($v = setting('phone'))<div>{!! icon('phone') !!}<div><strong>Phone</strong><a href="tel:{{ preg_replace('/[^\d+]/', '', $v) }}">{{ $v }}</a></div></div>@endif

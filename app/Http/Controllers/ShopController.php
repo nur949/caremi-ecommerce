@@ -157,7 +157,7 @@ class ShopController extends Controller
                 'next' => $products->nextPageUrl(),
                 'label' => $products->total().' '.Str::plural('product', $products->total()),
                 'active' => view('site.partials.shop-active', ['facets' => $this->facets($base, $context)])->render(),
-                'title' => $title.' | '.setting('site_name', 'Shohojkena'),
+                'title' => $title.' | '.setting('site_name', 'Skin Rosy'),
             ]);
         }
 
@@ -265,7 +265,14 @@ class ShopController extends Controller
 
         $reviews = $product->approvedReviews()->take(20)->get();
         $breakdown = $product->approvedReviews()->reorder()->selectRaw('rating, COUNT(*) c')->groupBy('rating')->pluck('c', 'rating');
-        $reel = Reel::active()->where('product_id', $product->id)->first();
+        $reel = Reel::active()->where('product_id', $product->id)->with('product')->first();
+        $productReels = Reel::active()->where('product_id', $product->id)->with('product')->take(6)->get();
+        if ($productReels->count() < 4) {
+            $otherReels = Reel::active()->where('product_id', '!=', $product->id)->with('product')->take(6 - $productReels->count())->get();
+            $reels = $productReels->concat($otherReels);
+        } else {
+            $reels = $productReels;
+        }
         $sections = ProductSections::split($product->description);
         $side = $this->sideProducts($product);
         $similar = Product::active()->where('id', '!=', $product->id)->where('category_id', $product->category_id)
@@ -281,7 +288,7 @@ class ShopController extends Controller
         }
         $faqs = Faq::active()->take(8)->get();
 
-        return view('site.product', compact('product', 'reviews', 'breakdown', 'reel', 'sections', 'similar', 'bundle', 'faqs', 'side'));
+        return view('site.product', compact('product', 'reviews', 'breakdown', 'reel', 'reels', 'sections', 'similar', 'bundle', 'faqs', 'side'));
     }
 
     /**

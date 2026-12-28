@@ -28,9 +28,9 @@ class DatabaseSeeder extends Seeder
     {
         $this->data = require __DIR__.'/data/caremi.php';
 
-        User::firstOrCreate(['email' => 'admin@shohojkena.com'], [
-            'name' => 'Shohojkena Admin',
-            'password' => config('app.seed_admin_password') ?: 'Shohojkena@2026',
+        User::firstOrCreate(['email' => 'admin@skinrosy.com'], [
+            'name' => 'Skin Rosy Admin',
+            'password' => config('app.seed_admin_password') ?: 'Skin Rosy@2026',
             'is_admin' => true,
         ]);
         $this->call(AdminRbacSeeder::class);
@@ -58,7 +58,7 @@ class DatabaseSeeder extends Seeder
     protected function settings(): void
     {
         $settings = [
-            'site_name' => 'Shohojkena',
+            'site_name' => 'Skin Rosy',
             'site_tagline' => 'Korean Skincare Destination',
             'hotline' => '09610-000000',
             'hotline_hours' => '10 AM to 10 PM',
@@ -85,8 +85,8 @@ class DatabaseSeeder extends Seeder
             'newsletter_title' => 'Skincare notes, once a week',
             'newsletter_text' => 'New arrivals, routine tips and members-first offers. No spam, unsubscribe any time.',
             'phone' => '+880 1700 000000',
-            'email' => 'hello@shohojkena.com',
-            'order_email' => 'orders@shohojkena.com',
+            'email' => 'hello@skinrosy.com',
+            'order_email' => 'orders@skinrosy.com',
             'whatsapp' => '8801700000000',
             'address' => 'Dhaka, Bangladesh',
             'business_hours' => 'Every day, 10:00 AM to 10:00 PM',
@@ -94,7 +94,7 @@ class DatabaseSeeder extends Seeder
             'instagram' => 'https://instagram.com/',
             'youtube' => 'https://youtube.com/',
             'tiktok' => 'https://tiktok.com/',
-            'meta_title' => 'Shohojkena | Authentic Korean Skincare in Bangladesh',
+            'meta_title' => 'Skin Rosy | Authentic Korean Skincare in Bangladesh',
             'meta_description' => 'Shop authentic Korean skincare in Bangladesh: Anua, COSRX, Beauty of Joseon, SKIN1004 and more. Cash on delivery, bKash and Nagad, delivered across Bangladesh.',
             'og_image' => $this->photo('hero2:6', false),
             'auth_image' => $this->photo('hero1:16', false),
@@ -214,7 +214,7 @@ class DatabaseSeeder extends Seeder
         foreach ($this->data['articles'] as $i => [$title, $category, $image, $minutes, $featured, $excerpt, $products, $body]) {
             $article = Article::updateOrCreate(['slug' => Str::slug($title)], [
                 'title' => $title, 'category' => $category, 'excerpt' => $excerpt, 'body' => trim($body),
-                'image' => $this->photo($image, false), 'author' => 'Shohojkena Team', 'read_minutes' => $minutes,
+                'image' => $this->photo($image, false), 'author' => 'Skin Rosy Team', 'read_minutes' => $minutes,
                 'is_featured' => $featured, 'is_active' => true,
                 'published_at' => now('Asia/Dhaka')->subDays(2 + $i * 4)->setTime(10, 0),
             ]);
@@ -222,8 +222,8 @@ class DatabaseSeeder extends Seeder
         }
 
         $pages = [
-            'about-us' => ['About Shohojkena', 'Korean skincare, chosen with care.', '<p>Shohojkena is a Korean skincare shop for Bangladesh. We stock brands we know and trust, from cult favourites like COSRX and Anua to hanbang heritage from Beauty of Joseon.</p><h3>What we promise</h3><ul><li>Products bought from authorised Korean suppliers and distributors.</li><li>Every order checked and sealed before it leaves us.</li><li>Clear prices in taka, with cash on delivery across Bangladesh.</li><li>Honest advice. If a product is not right for your skin, we will say so.</li></ul>', 'hero1:20'],
-            'authenticity' => ['Our Authenticity Promise', 'Where our products come from.', '<p>Every product on Shohojkena is bought from the brand, its authorised distributor or an authorised Korean wholesaler. We keep invoices for every batch and check packaging, batch codes and expiry dates when stock arrives.</p><p>If you ever doubt a product you bought from us, contact us with your order number and a photo of the batch code. We will check it and, if anything is wrong, refund you in full.</p>', null],
+            'about-us' => ['About Skin Rosy', 'Korean skincare, chosen with care.', '<p>Skin Rosy is a Korean skincare shop for Bangladesh. We stock brands we know and trust, from cult favourites like COSRX and Anua to hanbang heritage from Beauty of Joseon.</p><h3>What we promise</h3><ul><li>Products bought from authorised Korean suppliers and distributors.</li><li>Every order checked and sealed before it leaves us.</li><li>Clear prices in taka, with cash on delivery across Bangladesh.</li><li>Honest advice. If a product is not right for your skin, we will say so.</li></ul>', 'hero1:20'],
+            'authenticity' => ['Our Authenticity Promise', 'Where our products come from.', '<p>Every product on Skin Rosy is bought from the brand, its authorised distributor or an authorised Korean wholesaler. We keep invoices for every batch and check packaging, batch codes and expiry dates when stock arrives.</p><p>If you ever doubt a product you bought from us, contact us with your order number and a photo of the batch code. We will check it and, if anything is wrong, refund you in full.</p>', null],
             'contact' => ['Contact', 'We are here to help.', null, null],
             'delivery-policy' => ['Delivery Policy', null, '<p>We deliver across all 64 districts of Bangladesh.</p><ul><li>Inside Dhaka: 1 to 3 days.</li><li>Outside Dhaka: 2 to 5 working days.</li></ul><p>Delivery charges are shown at checkout. Our team calls to confirm every order before dispatch.</p>', null],
             'return-policy' => ['Return and Refund Policy', null, '<p>Please check your parcel in front of the delivery person. If a product is damaged, leaking, expired or not what you ordered, return it on the spot or contact us within 48 hours.</p><p>For hygiene reasons, opened skincare can only be returned when it arrived damaged or faulty.</p>', null],

@@ -1,5 +1,5 @@
 @php
-    $siteName = setting('site_name', 'Shohojkena');
+    $siteName = setting('site_name', 'CareMi');
     $product = $page->product;
     $favicon = brand_favicon();
     $hotline = setting('hotline') ?: setting('phone');
@@ -22,12 +22,12 @@
 @if ($page->sub_headline)<meta name="description" content="{{ \Illuminate\Support\Str::limit($page->sub_headline, 160) }}">@endif
 <meta property="og:title" content="{{ $page->headline ?: $page->title }}">
 @if ($product?->image)<meta property="og:image" content="{{ media($product->image) }}">@endif
-@if ($favicon)<link rel="icon" href="{{ $favicon }}">@endif
+@if ($favicon)<link rel="icon" type="image/png" href="{{ $favicon }}">@endif
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Hind+Siliguri:wght@400;600&display=swap" rel="stylesheet">
 <style>
-:root{--g:#7A2342;--g2:#B03A62;--gold:#B03A62;--ink:#24181D;--muted:#76666C;--line:#F1E4E8;--bg:#FFFAFB}
+:root{--g:#0b3a25;--g2:#0e6b38;--gold:#b88a3e;--ink:#1d2420;--muted:#66706b;--line:#e4e8e5;--bg:#f7f5f0}
 *{box-sizing:border-box}
 body{margin:0;font-family:Manrope,'Hind Siliguri',system-ui,sans-serif;color:var(--ink);background:var(--bg);line-height:1.6}
 img{max-width:100%;height:auto;display:block}
@@ -44,44 +44,44 @@ a{color:var(--g2)}
 .hero{background:var(--g);color:#fff;padding:40px 0 44px;text-align:center}
 .hero h1{font-size:clamp(1.5rem,4.4vw,2.5rem);line-height:1.2;margin:0 0 10px;font-weight:800}
 .hero p{margin:0 auto 20px;max-width:640px;opacity:.9;font-size:1.05rem}
-.btn{display:inline-block;background:var(--gold);color:#fff;border:0;border-radius:0;padding:14px 30px;font:700 1.05rem Manrope,sans-serif;text-decoration:none;cursor:pointer}
+.btn{display:inline-block;background:var(--gold);color:#fff;border:0;border-radius:12px;padding:14px 30px;font:700 1.05rem Manrope,sans-serif;text-decoration:none;cursor:pointer}
 .btn:hover{background:#a3782f}
 .btn.block{width:100%;text-align:center}
-.card{background:#fff;border:1px solid var(--line);border-radius:0;padding:20px;margin:20px 0}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px;margin:20px 0}
 .grid{display:grid;gap:22px;grid-template-columns:minmax(0,1fr)}
 @media(min-width:720px){.grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center}}
-.shot{border-radius:0;border:1px solid var(--line);background:#fff}
-.price{border:2px dashed var(--g2);border-radius:0;padding:16px;text-align:center;margin:14px 0}
+.shot{border-radius:14px;border:1px solid var(--line);background:#fff}
+.price{border:2px dashed var(--g2);border-radius:14px;padding:16px;text-align:center;margin:14px 0}
 .price s{color:#9aa39e;font-size:1.2rem;margin-right:8px}
 .price strong{font-size:2rem;color:var(--g2)}
 .price small{display:block;color:var(--muted)}
 .feat{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line);font-weight:600}
 .feat:last-child{border-bottom:0}
 .feat svg{flex-shrink:0;margin-top:3px}
-.video{position:relative;padding-bottom:56.25%;border-radius:0;overflow:hidden;background:#000}
+.video{position:relative;padding-bottom:56.25%;border-radius:14px;overflow:hidden;background:#000}
 .video iframe,.video video{position:absolute;inset:0;width:100%;height:100%;border:0}
-.rich img{border-radius:0}
-.order-head{background:var(--g2);color:#fff;margin:-20px -20px 18px;padding:14px 20px;border-radius:0;font-weight:800;font-size:1.15rem;text-align:center}
+.rich img{border-radius:10px}
+.order-head{background:var(--g2);color:#fff;margin:-20px -20px 18px;padding:14px 20px;border-radius:16px 16px 0 0;font-weight:800;font-size:1.15rem;text-align:center}
 label{display:block;font-weight:700;margin:0 0 6px;font-size:.92rem}
-.input{width:100%;border:1px solid #cfd6d2;border-radius:0;padding:12px 14px;font:inherit;background:#fff}
+.input{width:100%;border:1px solid #cfd6d2;border-radius:10px;padding:12px 14px;font:inherit;background:#fff}
 .input:focus{outline:2px solid rgba(14,107,56,.25);border-color:var(--g2)}
 .row2{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
 @media(min-width:620px){.row2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 .field{margin-bottom:14px}
 .opts{display:flex;gap:10px;flex-wrap:wrap}
-.opt{flex:1 1 140px;border:1px solid #cfd6d2;border-radius:0;padding:10px 12px;display:flex;gap:8px;align-items:center;font-weight:600;cursor:pointer;background:#fff}
+.opt{flex:1 1 140px;border:1px solid #cfd6d2;border-radius:10px;padding:10px 12px;display:flex;gap:8px;align-items:center;font-weight:600;cursor:pointer;background:#fff}
 .opt input{accent-color:var(--g2)}
 .total{display:flex;justify-content:space-between;border-top:1px solid var(--line);padding-top:14px;margin:6px 0 16px;font-size:1.15rem;font-weight:800}
-.err{background:#fdecea;color:#912018;border-radius:0;padding:10px 14px;margin-bottom:14px}
-.bar{height:12px;background:#e7ebe9;border-radius:0;overflow:hidden;margin:10px 0}
+.err{background:#fdecea;color:#912018;border-radius:10px;padding:10px 14px;margin-bottom:14px}
+.bar{height:12px;background:#e7ebe9;border-radius:99px;overflow:hidden;margin:10px 0}
 .bar span{display:block;height:100%;background:var(--g2)}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
-.chips button{border:1px solid #cfd6d2;background:#fff;border-radius:0;padding:8px 14px;font:600 .95rem Manrope,sans-serif;cursor:pointer}
+.chips button{border:1px solid #cfd6d2;background:#fff;border-radius:99px;padding:8px 14px;font:600 .95rem Manrope,sans-serif;cursor:pointer}
 .foot{text-align:center;color:var(--muted);font-size:.86rem;padding:24px 0 90px}
 .foot a{font-weight:700}
 .sticky{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 16px;display:flex;gap:10px;z-index:20}
 .sticky .btn{flex:1;text-align:center;padding:12px}
-.sticky a.alt{flex:0 0 auto;border:1px solid var(--line);border-radius:0;padding:12px 16px;text-decoration:none;font-weight:700}
+.sticky a.alt{flex:0 0 auto;border:1px solid var(--line);border-radius:12px;padding:12px 16px;text-decoration:none;font-weight:700}
 @media(min-width:900px){.sticky{display:none}.foot{padding-bottom:28px}}
 </style>
 @if ($ga = setting('ga_id'))
@@ -212,7 +212,7 @@ label{display:block;font-weight:700;margin:0 0 6px;font-size:.92rem}
 </main>
 
 <footer class="foot">
-  &copy; {{ date('Y') }} {{ $siteName }}. Developed by Nur.
+  &copy; {{ date('Y') }} {{ $siteName }}. Developed by <a href="https://github.com/nur949" target="_blank" rel="noopener">Nur</a>
 </footer>
 
 <div class="sticky">

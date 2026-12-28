@@ -6,7 +6,7 @@
     <div class="wrap">
         <nav class="crumbs" aria-label="Breadcrumb"><a href="{{ route('home') }}">Home</a><span>Stores</span></nav>
         <h1>Store locations</h1>
-        <p>Visit a {{ setting('site_name', 'Shohojkena') }} outlet near you.</p>
+        <p>Visit a {{ setting('site_name', 'CareMi') }} outlet near you.</p>
     </div>
 </section>
 

@@ -23,13 +23,8 @@
         default => null,
     };
 @endphp
-@section('title', $context?->meta_title ?: match ($kind) {
-    'brand' => $title.' Korean skincare in Bangladesh',
-    'concern' => $title.' skincare in Bangladesh',
-    'ingredient' => $title.' skincare products in Bangladesh',
-    default => $title,
-})
-@section('description', $context?->meta_description ?: ($about ? \Illuminate\Support\Str::limit($about, 155) : 'Shop '.$title.' at Shohojkena. Authentic Korean skincare in Bangladesh, cash on delivery.'))
+@section('title', $context?->meta_title ?: $title)
+@section('description', $context?->meta_description ?: ($about ? \Illuminate\Support\Str::limit($about, 155) : 'Shop '.$title.' at CareMi. Authentic Korean skincare in Bangladesh, cash on delivery.'))
 @if ($filtered) @section('robots', 'noindex, follow') @endif
 @section('body_class', 'page-shop')
 

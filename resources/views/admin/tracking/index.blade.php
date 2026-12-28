@@ -85,7 +85,7 @@
       <h2 class="dcard-title with-ico">{!! icon('chart') !!} How It Works</h2>
       <ol class="steps4">
         <li><span class="s-ico">{!! icon('code') !!}</span><strong>Google Pixel</strong><span>Tracking code</span></li>
-        <li><span class="s-ico">{!! icon('monitor') !!}</span><strong>Your Website</strong><span>{{ setting('site_name', 'Shohojkena') }}</span></li>
+        <li><span class="s-ico">{!! icon('monitor') !!}</span><strong>Your Website</strong><span>{{ setting('site_name', 'CareMi') }}</span></li>
         <li><span class="s-ico">{!! icon('chart') !!}</span><strong>Tracks Actions</strong><span>View, add to cart, purchase</span></li>
         <li><span class="s-ico">{!! icon('activity') !!}</span><strong>Google Ads</strong><span>Performance and ROI</span></li>
       </ol>

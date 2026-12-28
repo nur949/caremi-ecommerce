@@ -28,7 +28,7 @@ class ChatController extends Controller
 {
     protected const MAX_MESSAGES = 80;
 
-    protected const COOKIE = 'caremi_chat';
+    protected const COOKIE = 'skinrosy_chat';
 
     protected const DRAFT_MINUTES = 20;
 
@@ -42,7 +42,7 @@ class ChatController extends Controller
 
         return response()->json([
             'enabled' => $this->enabled(),
-            'greeting' => setting('ai_greeting', 'Hi! I am your Shohojkena beauty advisor. Tell me about your skin or what you are looking for, and I will help you choose.'),
+            'greeting' => setting('ai_greeting', 'Hi! I am your Skin Rosy beauty advisor. Tell me about your skin or what you are looking for, and I will help you choose.'),
             'messages' => $messages->map(function ($m) use ($products) {
                 $items = collect($m->payload['products'] ?? [])->map(fn ($id) => $products->get($id))->filter()->map(fn ($p) => SalesTools::productCard($p) + ['note' => $m->payload['notes'][$p->id] ?? null])->values()->all();
 
@@ -80,7 +80,7 @@ class ChatController extends Controller
                 return $this->blocked();
             }
 
-            return $this->say('I can only help with Shohojkena products, orders and skincare. What are you shopping for today?');
+            return $this->say('I can only help with Skin Rosy products, orders and skincare. What are you shopping for today?');
         }
 
         $conversation->messages()->create(['role' => 'user', 'content' => $text]);

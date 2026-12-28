@@ -89,7 +89,7 @@ class AccountController extends Controller
         $this->guard()->login($customer, true);
         $request->session()->regenerate();
 
-        return redirect()->intended(route('account'))->with('success', 'Your account is ready. Welcome to '.setting('site_name', 'Shohojkena').'.');
+        return redirect()->intended(route('account'))->with('success', 'Your account is ready. Welcome to '.setting('site_name', 'Skin Rosy').'.');
     }
 
     public function logout(Request $request)

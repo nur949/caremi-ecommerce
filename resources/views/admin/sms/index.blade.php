@@ -186,10 +186,10 @@
   new ApexCharts(document.getElementById('smsUsage'), {
     chart: { type: 'bar', height: 260, toolbar: { show: false }, fontFamily: 'inherit' },
     series: [{ name: 'SMS', data: @json($usage->pluck('n')) }],
-    xaxis: { categories: @json($usage->pluck('d')), tickAmount: 10, labels: { rotate: 0, hideOverlappingLabels: true }, axisBorder: { show: false }, axisTicks: { show: false } },
-    yaxis: { min: 0, forceNiceScale: true, labels: {} },
+    xaxis: { categories: @json($usage->pluck('d')), tickAmount: 10, labels: { rotate: 0, hideOverlappingLabels: true, style: { colors: '#6b7280' } }, axisBorder: { show: false }, axisTicks: { show: false } },
+    yaxis: { min: 0, forceNiceScale: true, labels: { style: { colors: '#6b7280' } } },
     colors: ['#7BC48A'], plotOptions: { bar: { columnWidth: '62%', borderRadius: 2 } },
-    dataLabels: { enabled: false }
+    dataLabels: { enabled: false }, grid: { borderColor: '#eef0ee' }
   }).render();
 })();
 </script>

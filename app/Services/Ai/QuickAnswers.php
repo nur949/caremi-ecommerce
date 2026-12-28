@@ -183,7 +183,7 @@ class QuickAnswers
         $cod = isset($methods['cod']);
 
         return [
-            '{bot_name}' => setting('ai_bot_name', 'Shohojkena beauty advisor'),
+            '{bot_name}' => setting('ai_bot_name', 'Skin Rosy beauty advisor'),
             '{inside_fee}' => money((float) setting('shipping_inside_dhaka', 60)),
             '{outside_fee}' => money((float) setting('shipping_outside_dhaka', 120)),
             '{delivery_time}' => (string) setting('delivery_time', ''),

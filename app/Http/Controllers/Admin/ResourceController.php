@@ -150,6 +150,7 @@ class ResourceController extends Controller
         $item = $this->newModel($res)->findOrFail($id);
         $item->{$field} = ! $item->{$field};
         $item->save();
+
         return response()->json(['value' => (bool) $item->{$field}]);
     }
 
@@ -198,7 +199,7 @@ class ResourceController extends Controller
                 $rules[$name] = 'nullable|json|max:20000';
                 continue;
             }
-            if (in_array($field['type'], ['toggle', 'gallery', 'list', 'keyvalue'])) {
+            if (in_array($field['type'], ['toggle', 'gallery', 'list', 'keyvalue', 'variations'])) {
                 continue;
             }
             if ($field['type'] === 'slug') {
@@ -240,6 +241,7 @@ class ResourceController extends Controller
                     }
                     break;
                 case 'gallery':
+                case 'variations':
                     break;
                 case 'hotspots':
                     // Pins as [{product_id, x, y}], x and y in percent; unknown products and stray values are dropped.
@@ -248,7 +250,16 @@ class ResourceController extends Controller
                         ->map(fn ($p) => ['product_id' => (int) $p['product_id'], 'x' => round(min(100, max(0, (float) $p['x'])), 2), 'y' => round(min(100, max(0, (float) $p['y'])), 2)])
                         ->take(12)->values();
                     $known = \App\Models\Product::whereIn('id', $pins->pluck('product_id'))->pluck('id')->all();
-                    $item->{$name} = $pins->filter(fn ($p) => in_array($p['product_id'], $known, true))->values()->all();
+                    $validPins = $pins->filter(fn ($p) => in_array($p['product_id'], $known, true))->values()->all();
+
+                    if (!empty($validPins)) {
+                        $allZero = collect($validPins)->every(fn ($p) => empty($p['x']) && empty($p['y']));
+                        if ($allZero && !empty($item->image)) {
+                            $validPins = \App\Services\LookLandmarkDetector::autoMapPins($item->image, array_column($validPins, 'product_id'));
+                        }
+                    }
+
+                    $item->{$name} = $validPins;
                     break;
                 case 'list':
                     $lines = preg_split('/\r\n|\r|\n/', (string) $request->input($name));
@@ -302,6 +313,122 @@ class ResourceController extends Controller
         }
 
         $item->save();
+
+        if ($item instanceof \App\Models\Product && ($request->has('variations') || $request->has('variations_name') || $request->boolean('variations_present'))) {
+            $savedIds = [];
+            $legacyVariants = [];
+
+            if ($request->has('variations') && is_array($request->input('variations'))) {
+                $rawVars = array_values($request->input('variations'));
+                foreach ($rawVars as $i => $row) {
+                    if (! is_array($row)) {
+                        continue;
+                    }
+                    $vId = ! empty($row['id']) ? (int) $row['id'] : null;
+                    $vName = clean_dashes(trim((string) ($row['name'] ?? '')));
+                    if ($vName === '') {
+                        continue;
+                    }
+
+                    $vSku = trim((string) ($row['sku'] ?? '')) ?: null;
+                    $vPrice = isset($row['price']) && $row['price'] !== '' ? round((float) $row['price'], 2) : round((float) $item->price, 2);
+                    $vSale = ! empty($row['sale_price']) ? round((float) $row['sale_price'], 2) : null;
+                    $vStock = isset($row['stock']) && $row['stock'] !== '' ? (int) $row['stock'] : (int) ($item->stock ?? 10);
+                    $isActive = ! empty($row['is_active']);
+
+                    if ($vPrice <= 0 && (float) $item->price > 0) {
+                        $vPrice = round((float) $item->price, 2);
+                    }
+
+                    if ($vPrice <= 0) {
+                        continue;
+                    }
+
+                    if ($vSku === null && $item->sku) {
+                        $vSku = $item->sku.'-'.Str::slug($vName);
+                    }
+
+                    if ($vSku !== null) {
+                        $baseSku = $vSku;
+                        $suffix = 1;
+                        while (\App\Models\ProductVariation::where('sku', $vSku)->when($vId, fn ($q) => $q->where('id', '!=', $vId))->exists()) {
+                            $vSku = $baseSku.'-'.$item->id.'-'.$suffix++;
+                        }
+                    }
+
+                    $payload = [
+                        'product_id' => $item->id,
+                        'name' => $vName,
+                        'sku' => $vSku,
+                        'price' => $vPrice,
+                        'sale_price' => $vSale,
+                        'stock' => $vStock,
+                        'sort_order' => $i + 1,
+                        'is_active' => $isActive,
+                    ];
+
+                    if ($vId && ($existing = $item->allVariations()->find($vId))) {
+                        $existing->update($payload);
+                        $savedIds[] = $existing->id;
+                    } else {
+                        $var = $item->allVariations()->firstOrNew(['name' => $vName]);
+                        $var->fill($payload)->save();
+                        $savedIds[] = $var->id;
+                    }
+
+                    if ($isActive) {
+                        $legacyVariants[] = implode('|', array_filter([$vName, $vPrice, $vSale, $vSku, $vStock], fn ($x) => $x !== null));
+                    }
+                }
+            } elseif ($request->has('variations_name')) {
+                $names = (array) $request->input('variations_name', []);
+                $skus = (array) $request->input('variations_sku', []);
+                $prices = (array) $request->input('variations_price', []);
+                $sales = (array) $request->input('variations_sale', []);
+                $stocks = (array) $request->input('variations_stock', []);
+
+                foreach ($names as $i => $vName) {
+                    $vName = clean_dashes(trim((string) $vName));
+                    if ($vName === '') {
+                        continue;
+                    }
+                    $vSku = trim((string) ($skus[$i] ?? '')) ?: null;
+                    $vPrice = round((float) ($prices[$i] ?? 0), 2);
+                    $vSale = ! empty($sales[$i]) ? round((float) $sales[$i], 2) : null;
+                    $vStock = isset($stocks[$i]) && $stocks[$i] !== '' ? (int) $stocks[$i] : (int) $item->stock;
+
+                    if ($vPrice <= 0) {
+                        continue;
+                    }
+
+                    if ($vSku !== null) {
+                        $conflict = \App\Models\ProductVariation::where('sku', $vSku)
+                            ->where('product_id', '!=', $item->id)
+                            ->exists();
+                        if ($conflict) {
+                            $vSku .= '-'.$item->id.'-'.($i + 1);
+                        }
+                    }
+
+                    $var = $item->allVariations()->firstOrNew(['name' => $vName]);
+                    $var->fill([
+                        'product_id' => $item->id,
+                        'sku' => $vSku,
+                        'price' => $vPrice,
+                        'sale_price' => $vSale,
+                        'stock' => $vStock,
+                        'sort_order' => $i + 1,
+                        'is_active' => true,
+                    ])->save();
+                    $savedIds[] = $var->id;
+
+                    $legacyVariants[] = implode('|', array_filter([$vName, $vPrice, $vSale, $vSku, $vStock], fn ($x) => $x !== null));
+                }
+            }
+
+            $item->allVariations()->whereNotIn('id', $savedIds)->delete();
+            $item->forceFill(['variants' => ! empty($legacyVariants) ? $legacyVariants : null])->saveQuietly();
+        }
 
         foreach ($res['fields'] as $name => $field) {
             if ($field['type'] === 'many' && $request->boolean($name.'_present')) {

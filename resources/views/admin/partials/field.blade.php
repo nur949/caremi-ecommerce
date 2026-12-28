@@ -14,7 +14,7 @@
             <span class="form-check-label">{{ $field['label'] }}</span>
         </label>
     @else
-        <label class="form-label" for="{{ $id }}">{{ $field['label'] }}@if (preg_match('/(^|\|)required(_without[^|]*)?(\||$)/', (string) ($field['rules'] ?? '')))<span class="text-danger"> *</span>@endif</label>
+        <label class="form-label" for="{{ $id }}">{{ $field['label'] }}@if (str_contains($field['rules'] ?? '', 'required'))<span class="text-danger"> *</span>@endif</label>
 
         @switch($type)
             @case('textarea')
@@ -140,15 +140,26 @@
                 @endphp
                 <div class="hotspot-editor" data-hotspots data-source="f_{{ $source }}">
                     <input type="hidden" name="{{ $name }}" value="{{ json_encode(is_array($value) ? $value : (json_decode((string) $value, true) ?: [])) }}" data-hotspots-input>
-                    <select class="form-select mb-2" data-hotspots-product aria-label="Product for the next pin">
-                        @foreach ($pinProducts as $p)
-                            <option value="{{ $p->id }}">{{ $p->brand ? $p->brand.' - ' : '' }}{{ $p->name }}</option>
-                        @endforeach
-                    </select>
+                    <div class="d-flex justify-content-between align-items-center mb-2 gap-2 flex-wrap">
+                        <div class="flex-grow-1">
+                            <select class="form-select" data-hotspots-product aria-label="Product for the next pin">
+                                @foreach ($pinProducts as $p)
+                                    <option value="{{ $p->id }}">{{ $p->brand ? $p->brand.' - ' : '' }}{{ $p->name }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div>
+                            <button type="button" class="btn btn-sm btn-outline-primary text-nowrap" data-hotspots-detect-btn data-detect-url="{{ route('admin.looks.detect-pins') }}">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon"><path d="M12 3l1.5 5.5l5.5 1.5l-5.5 1.5l-1.5 5.5l-1.5 -5.5l-5.5 -1.5l5.5 -1.5z"/><path d="M19 16l1 3l3 1l-3 1l-1 3l-1 -3l-3 -1l3 -1z"/></svg>
+                                Auto-Detect Positions
+                            </button>
+                        </div>
+                    </div>
                     <div class="hotspot-stage" data-hotspots-stage>
                         <img src="{{ media($item->{$source} ?? null) }}" alt="" data-hotspots-img class="{{ ($item->{$source} ?? null) ? '' : 'd-none' }}">
                         <p class="hotspot-empty {{ ($item->{$source} ?? null) ? 'd-none' : '' }}" data-hotspots-empty>Choose the look photo above first.</p>
                     </div>
+                    <small class="text-secondary d-block mt-2">Click image to add a pin for selected product, or drag existing pins. Use <strong>Auto-Detect Positions</strong> to automatically align pins to face landmarks (eye, cheek, lips) and product bottle.</small>
                     <ol class="hotspot-list" data-hotspots-list></ol>
                     <script type="application/json" data-hotspots-names nonce="{{ $cspNonce ?? '' }}">@json($pinProducts->mapWithKeys(fn ($p) => [$p->id => ($p->brand ? $p->brand.' - ' : '').$p->name]))</script>
                 </div>
@@ -240,6 +251,158 @@
                     </div>
                 @endif
                 <input type="file" class="form-control" name="gallery[]" accept="image/*" multiple>
+                @break
+
+            @case('variations')
+                @php
+                    $vars = [];
+                    if (old('variations') !== null && is_array(old('variations'))) {
+                        $vars = array_values(old('variations'));
+                    } elseif (isset($item) && $item instanceof \App\Models\Product) {
+                        $vars = $item->allVariations->map(fn($v) => [
+                            'id' => $v->id,
+                            'name' => $v->name,
+                            'sku' => $v->sku,
+                            'price' => $v->price,
+                            'sale_price' => $v->sale_price,
+                            'stock' => $v->stock,
+                            'is_active' => $v->is_active,
+                        ])->all();
+                    }
+                @endphp
+                <input type="hidden" name="variations_present" value="1">
+                <div class="card border border-primary-subtle shadow-none mb-2">
+                    <div class="card-header bg-light d-flex justify-content-between align-items-center py-2 px-3">
+                        <div>
+                            <strong class="text-dark"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="me-1 text-primary"><path d="M4 4h6v6h-6z"/><path d="M14 4h6v6h-6z"/><path d="M4 14h6v6h-6z"/><path d="M17 17m-3 0a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"/></svg> Product Variations (Size, Volume, Shade)</strong>
+                            <div class="text-muted small">Add multiple options with separate price, offer price, SKU and inventory.</div>
+                        </div>
+                        <button type="button" class="btn btn-sm btn-primary" onclick="addVariationRow()">
+                            {!! icon('plus') !!} Add Variation
+                        </button>
+                    </div>
+                    <div class="table-responsive m-0">
+                        <table class="table table-sm table-vcenter table-hover card-table m-0" id="variations-table">
+                            <thead class="table-light">
+                                <tr>
+                                    <th style="min-width:180px;">Option Name <span class="text-danger">*</span></th>
+                                    <th style="min-width:150px;">Variation SKU</th>
+                                    <th style="min-width:120px;">Regular Price (৳)</th>
+                                    <th style="min-width:120px;">Offer Price (৳)</th>
+                                    <th style="min-width:100px;">Stock</th>
+                                    <th style="width:70px;" class="text-center">Active</th>
+                                    <th style="width:50px;"></th>
+                                </tr>
+                            </thead>
+                            <tbody id="variations-tbody">
+                                @forelse ($vars as $i => $vr)
+                                    <tr class="variation-row">
+                                        <td>
+                                            <input type="hidden" name="variations[{{ $i }}][id]" value="{{ $vr['id'] }}">
+                                            <input type="text" class="form-control form-control-sm" name="variations[{{ $i }}][name]" value="{{ $vr['name'] }}" placeholder="e.g. 50ml, 100ml, Duo Pack" required>
+                                        </td>
+                                        <td>
+                                            <input type="text" class="form-control form-control-sm" name="variations[{{ $i }}][sku]" value="{{ $vr['sku'] }}" placeholder="e.g. SR-BOJ-50ML">
+                                        </td>
+                                        <td>
+                                            <input type="number" step="0.01" min="0" class="form-control form-control-sm" name="variations[{{ $i }}][price]" value="{{ $vr['price'] }}" placeholder="0.00">
+                                        </td>
+                                        <td>
+                                            <input type="number" step="0.01" min="0" class="form-control form-control-sm" name="variations[{{ $i }}][sale_price]" value="{{ $vr['sale_price'] }}" placeholder="Optional">
+                                        </td>
+                                        <td>
+                                            <input type="number" min="0" class="form-control form-control-sm" name="variations[{{ $i }}][stock]" value="{{ $vr['stock'] ?? 10 }}">
+                                        </td>
+                                        <td class="text-center">
+                                            <input type="hidden" name="variations[{{ $i }}][is_active]" value="0">
+                                            <input type="checkbox" class="form-check-input" name="variations[{{ $i }}][is_active]" value="1" @checked(!empty($vr['is_active']))>
+                                        </td>
+                                        <td class="text-center">
+                                            <button type="button" class="btn btn-sm btn-outline-danger btn-icon" title="Remove" onclick="removeVariationRow(this)">&times;</button>
+                                        </td>
+                                    </tr>
+                                @empty
+                                    <tr id="variations-empty-row">
+                                        <td colspan="7" class="text-center text-muted py-4">
+                                            <div class="mb-1 text-secondary">No variations added yet. Single product mode active.</div>
+                                            <button type="button" class="btn btn-sm btn-outline-primary" onclick="addVariationRow()">
+                                                {!! icon('plus') !!} Add First Variation
+                                            </button>
+                                        </td>
+                                    </tr>
+                                @endforelse
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <script>
+                function addVariationRow() {
+                    const tbody = document.getElementById('variations-tbody');
+                    const emptyRow = document.getElementById('variations-empty-row');
+                    if (emptyRow) {
+                        emptyRow.style.display = 'none';
+                    }
+                    const idx = Date.now();
+                    
+                    const mainSku = (document.querySelector('input[name="sku"]') || {}).value || '';
+                    const mainPrice = (document.querySelector('input[name="price"]') || {}).value || '';
+                    const mainSale = (document.querySelector('input[name="sale_price"]') || {}).value || '';
+                    const mainStock = (document.querySelector('input[name="stock"]') || {}).value || '10';
+
+                    const tr = document.createElement('tr');
+                    tr.className = 'variation-row';
+                    tr.innerHTML = `
+                        <td>
+                            <input type="hidden" name="variations[${idx}][id]" value="">
+                            <input type="text" class="form-control form-control-sm" name="variations[${idx}][name]" placeholder="e.g. 50ml, 100ml, Duo Pack" required autofocus>
+                        </td>
+                        <td>
+                            <input type="text" class="form-control form-control-sm" name="variations[${idx}][sku]" value="${mainSku ? mainSku + '-' : ''}" placeholder="e.g. SR-SKIN-50ML">
+                        </td>
+                        <td>
+                            <input type="number" step="0.01" min="0" class="form-control form-control-sm" name="variations[${idx}][price]" value="${mainPrice}" placeholder="0.00">
+                        </td>
+                        <td>
+                            <input type="number" step="0.01" min="0" class="form-control form-control-sm" name="variations[${idx}][sale_price]" value="${mainSale}" placeholder="Optional">
+                        </td>
+                        <td>
+                            <input type="number" min="0" class="form-control form-control-sm" name="variations[${idx}][stock]" value="${mainStock}">
+                        </td>
+                        <td class="text-center">
+                            <input type="hidden" name="variations[${idx}][is_active]" value="0">
+                            <input type="checkbox" class="form-check-input" name="variations[${idx}][is_active]" value="1" checked>
+                        </td>
+                        <td class="text-center">
+                            <button type="button" class="btn btn-sm btn-outline-danger btn-icon" title="Remove" onclick="removeVariationRow(this)">&times;</button>
+                        </td>
+                    `;
+                    tbody.appendChild(tr);
+                    tr.querySelector('input[name="variations[' + idx + '][name]"]').focus();
+                }
+
+                function removeVariationRow(btn) {
+                    const tr = btn.closest('tr');
+                    const tbody = document.getElementById('variations-tbody');
+                    tr.remove();
+                    if (tbody.querySelectorAll('tr.variation-row').length === 0) {
+                        const emptyRow = document.getElementById('variations-empty-row');
+                        if (emptyRow) {
+                            emptyRow.style.display = '';
+                        } else {
+                            tbody.innerHTML = `
+                                <tr id="variations-empty-row">
+                                    <td colspan="7" class="text-center text-muted py-4">
+                                        <div class="mb-1 text-secondary">No variations added yet. Single product mode active.</div>
+                                        <button type="button" class="btn btn-sm btn-outline-primary" onclick="addVariationRow()">
+                                            + Add First Variation
+                                        </button>
+                                    </td>
+                                </tr>
+                            `;
+                        }
+                    }
+                }
+                </script>
                 @break
 
             @default

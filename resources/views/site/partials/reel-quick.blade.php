@@ -4,13 +4,18 @@
 @endphp
 {{-- Reel popup: the clip on the left, the product on the right, add to cart without leaving the page. --}}
 <div class="rq" x-data="reelQuick" data-play="{{ route('reels.play', $reel) }}">
-    <div class="rq-video">
-        <video src="{{ media($reel->video) }}" @if ($reel->poster) poster="{{ media($reel->poster) }}" @endif autoplay playsinline muted loop disablepictureinpicture width="540" height="960" aria-label="{{ $reel->caption ?: $reel->title }}"></video>
-        <button type="button" class="rq-sound" x-on:click="toggleSound" x-bind:aria-label="soundLabel" aria-label="Turn sound on">
-            <span class="rq-hint" x-show="muted">Tap to unmute</span>
-            <span class="rq-ico" x-bind:class="soundClass">{!! icon('volume-x', 'icon i-muted') !!}{!! icon('volume', 'icon i-sound') !!}</span>
-        </button>
-        <p class="rq-caption">{{ $reel->title }}</p>
+    <div class="rq-video" style="position: relative; overflow: hidden; background: #000;">
+        @if ($reel->isYouTube())
+            <iframe src="{{ $reel->youtube_embed_url }}" style="width:100%; height:100%; min-height:480px; border:0; aspect-ratio: 9/16;" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+            <p class="rq-caption">{{ $reel->title }}</p>
+        @else
+            <video src="{{ media($reel->video) }}" @if ($reel->poster) poster="{{ media($reel->poster) }}" @endif autoplay playsinline muted loop disablepictureinpicture width="540" height="960" aria-label="{{ $reel->caption ?: $reel->title }}"></video>
+            <button type="button" class="rq-sound" x-on:click="toggleSound" x-bind:aria-label="soundLabel" aria-label="Turn sound on">
+                <span class="rq-hint" x-show="muted">Tap to unmute</span>
+                <span class="rq-ico" x-bind:class="soundClass">{!! icon('volume-x', 'icon i-muted') !!}{!! icon('volume', 'icon i-sound') !!}</span>
+            </button>
+            <p class="rq-caption">{{ $reel->title }}</p>
+        @endif
     </div>
 
     <div class="rq-info" x-data="productForm" data-max="{{ max(min($product->stock, 20), 1) }}">

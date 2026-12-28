@@ -58,7 +58,7 @@ class VendorController extends Controller
             'approved_at' => $data['status'] === 'approved' ? ($vendor->approved_at ?? now()) : $vendor->approved_at,
         ])->save();
         if ($data['status'] === 'approved' && Sms::configured()) {
-            Sms::send($vendor->phone, 'Your shop '.$vendor->shop_name.' is approved on '.setting('site_name', 'Shohojkena').'. Sign in: '.route('vendor.login'));
+            Sms::send($vendor->phone, 'Your shop '.$vendor->shop_name.' is approved on '.setting('site_name', 'Skin Rosy').'. Sign in: '.route('vendor.login'));
         }
 
         return back()->with('success', $vendor->shop_name.': '.strtolower(Vendor::STATUSES[$data['status']]).'.');

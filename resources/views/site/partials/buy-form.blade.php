@@ -17,7 +17,9 @@
             <div class="variant-opts">
                 @foreach ($variants as $v)
                     <input type="radio" name="variant" id="{{ $prefix }}v{{ $loop->index }}" value="{{ $v['label'] }}" @checked($loop->first)
-                           data-price="{{ money($v['final']) }}" data-old="{{ $v['on_sale'] ? money($v['price']) : '' }}" data-save="{{ $v['on_sale'] ? round(100 - $v['final'] / $v['price'] * 100).'% off' : '' }}">
+                           data-price="{{ money($v['final']) }}" data-old="{{ $v['on_sale'] ? money($v['price']) : '' }}" data-save="{{ $v['on_sale'] ? round(100 - $v['final'] / $v['price'] * 100).'% off' : '' }}"
+                           @if(!empty($v['sku'])) data-sku="{{ $v['sku'] }}" @endif
+                           @if(isset($v['stock'])) data-stock="{{ (int)$v['stock'] }}" @endif>
                     <label for="{{ $prefix }}v{{ $loop->index }}">{{ $v['label'] }}</label>
                 @endforeach
             </div>

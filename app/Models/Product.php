@@ -135,7 +135,7 @@ class Product extends Model
         return $this->hasMany(ProductImage::class)->orderBy('sort_order');
     }
 
-    /** Visible in the shop: active, approved, and from Shohojkena or an approved vendor. */
+    /** Visible in the shop: active, approved, and from Skin Rosy or an approved vendor. */
     public function scopeActive(Builder $q): Builder
     {
         return $q->where('products.is_active', true)->where('products.is_approved', true)
@@ -187,6 +187,7 @@ class Product extends Model
                 ->orWhere('sku', 'like', $like)
                 ->orWhere('brand', 'like', $like)
                 ->orWhere('short_description', 'like', $like)
+                ->orWhereHas('variations', fn ($v) => $v->where('sku', 'like', $like)->orWhere('name', 'like', $like))
                 ->orWhereHas('category', fn ($c) => $c->where('name', 'like', $like))
                 ->orWhereHas('subcategory', fn ($c) => $c->where('name', 'like', $like)));
         }
@@ -224,28 +225,78 @@ class Product extends Model
         return collect([$this->image])->merge($this->images->pluck('image'))->filter()->unique()->values()->all();
     }
 
+    public function variations(): HasMany
+    {
+        return $this->hasMany(ProductVariation::class)->where('is_active', true)->orderBy('sort_order')->orderBy('id');
+    }
+
+    public function allVariations(): HasMany
+    {
+        return $this->hasMany(ProductVariation::class)->orderBy('sort_order')->orderBy('id');
+    }
+
     /**
-     * Variant lines are "Label|price|sale price", for example "1 kg|1250|1120".
-     * Returns [['label', 'price', 'sale', 'final', 'on_sale']].
+     * Variant options from variations relation (if any) or legacy variants array.
+     * Returns [['id', 'label', 'name', 'sku', 'price', 'sale', 'final', 'on_sale', 'stock']].
      */
     public function getVariantOptionsAttribute(): array
     {
+        $vars = $this->relationLoaded('variations') ? $this->variations : $this->variations()->get();
+        if ($vars->isNotEmpty()) {
+            return $vars->map(function (ProductVariation $v) {
+                return [
+                    'id' => $v->id,
+                    'label' => $v->name,
+                    'name' => $v->name,
+                    'sku' => $v->sku ?: ($this->sku ? $this->sku.'-'.$v->id : null),
+                    'price' => (float) $v->price,
+                    'sale' => $v->on_sale ? (float) $v->sale_price : null,
+                    'final' => (float) $v->final_price,
+                    'on_sale' => $v->on_sale,
+                    'stock' => $v->stock,
+                ];
+            })->values()->all();
+        }
+
         return collect($this->variants ?? [])->map(function ($line) {
-            [$label, $price, $sale] = array_pad(array_map('trim', explode('|', (string) $line)), 3, '');
+            [$label, $price, $sale, $sku, $stock] = array_pad(array_map('trim', explode('|', (string) $line)), 5, '');
             $price = (float) preg_replace('/[^\d.]/', '', $price);
             $sale = (float) preg_replace('/[^\d.]/', '', $sale);
+            $stock = $stock !== '' ? (int) $stock : $this->stock;
             if ($label === '' || $price <= 0) {
                 return null;
             }
             $onSale = $sale > 0 && $sale < $price;
 
-            return ['label' => $label, 'price' => $price, 'sale' => $onSale ? $sale : null, 'final' => $onSale ? $sale : $price, 'on_sale' => $onSale];
+            return [
+                'id' => null,
+                'label' => $label,
+                'name' => $label,
+                'sku' => $sku ?: ($this->sku ? $this->sku.'-'.\Illuminate\Support\Str::slug($label) : null),
+                'price' => $price,
+                'sale' => $onSale ? $sale : null,
+                'final' => $onSale ? $sale : $price,
+                'on_sale' => $onSale,
+                'stock' => $stock,
+            ];
         })->filter()->values()->all();
     }
 
     public function variant(?string $label): ?array
     {
         return collect($this->variant_options)->firstWhere('label', $label);
+    }
+
+    public function skuFor(?string $variant = null): ?string
+    {
+        if (! $variant) {
+            $first = collect($this->variant_options)->first();
+            return $first['sku'] ?? $this->sku;
+        }
+
+        $var = $this->variant($variant);
+
+        return $var['sku'] ?? $this->sku;
     }
 
     /** Unit price for a chosen variant (or the product price). */

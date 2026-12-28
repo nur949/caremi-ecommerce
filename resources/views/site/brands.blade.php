@@ -1,6 +1,6 @@
 @extends('layouts.site')
 @section('title', 'Korean skincare brands')
-@section('description', 'Every Korean skincare brand stocked at Shohojkena, from Anua and COSRX to Beauty of Joseon and SKIN1004.')
+@section('description', 'Every Korean skincare brand stocked at CareMi, from Anua and COSRX to Beauty of Joseon and SKIN1004.')
 @section('content')
 <section class="page-head">
     <div class="wrap">

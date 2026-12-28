@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 /** The part of a customer order that one vendor has to pack, with its commission and earning. */
 class VendorOrder extends Model
 {
-    public const FULFILLMENT = ['new' => 'New', 'packed' => 'Packed', 'handed_over' => 'Handed to Shohojkena'];
+    public const FULFILLMENT = ['new' => 'New', 'packed' => 'Packed', 'handed_over' => 'Handed to Skin Rosy'];
 
     protected $fillable = ['order_id', 'vendor_id', 'items_total', 'commission', 'earning', 'fulfillment', 'settled_at'];
 

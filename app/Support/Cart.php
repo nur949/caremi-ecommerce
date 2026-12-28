@@ -93,11 +93,13 @@ class Cart
                 continue;
             }
             $price = $product->priceFor($variant ?: null);
+            $sku = $product->skuFor($variant ?: null);
             $lines->push((object) [
                 'key' => $key,
                 'product' => $product,
                 'color' => $color ?: null,
                 'variant' => $variant ?: null,
+                'sku' => $sku,
                 'options' => collect([$variant, $color])->filter()->implode(' / '),
                 'qty' => (int) $qty,
                 'price' => $price,

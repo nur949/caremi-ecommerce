@@ -4,159 +4,376 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Admin Login | {{ setting('site_name', config('app.name')) }}</title>
+<title>Admin Login | {{ setting('site_name', config('app.name', 'Skin Rosy')) }}</title>
 @if ($fav = brand_favicon())<link rel="icon" type="image/png" href="{{ $fav }}">@endif
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Fraunces:opsz,wght@72,600&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-*{margin:0;padding:0;box-sizing:border-box}
-body{font-family:'Manrope','Segoe UI',sans-serif;min-height:100vh;display:flex;background:#fff}
-.brand-panel{flex:1;background:#2A0E1B;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:3rem 2.5rem;position:relative;overflow:hidden;border-right:3px solid #B03A62}
-.brand-panel::before,.brand-panel::after{content:"";position:absolute;border-radius:50%;border:1px solid rgba(255,255,255,.08)}
-.brand-panel::before{width:520px;height:520px;top:-140px;left:-140px}
-.brand-panel::after{width:420px;height:420px;bottom:-120px;right:-120px}
-.brand-inner{position:relative;z-index:1;max-width:440px;text-align:center}
-.logo-box{display:flex;align-items:center;justify-content:center;margin:0 auto 2rem}
-.logo-box img{height:150px;width:auto;background:#fff;border-radius:4px;padding:8px}
-.brand-swap{display:inline-grid;line-height:0}.brand-swap>img{grid-area:1/1}.brand-swap>img+img{animation:logoSwap 8s ease-in-out infinite}
-@keyframes logoSwap{0%,42%{opacity:0}50%,92%{opacity:1}100%{opacity:0}}
-.brand-swap>img:first-child{animation:logoSwapA 8s ease-in-out infinite}
-@keyframes logoSwapA{0%,42%{opacity:1}50%,92%{opacity:0}100%{opacity:1}}
-.form-box>.brand-swap{display:grid;justify-content:center}
-.form-logo{display:none;height:110px;width:auto;margin:0 auto 1.6rem}
-@media(max-width:900px){.form-logo{display:block}}
-.logo-text{font-size:1.6rem;font-weight:800;color:#fff}
-.logo-text span{color:#B03A62}
-.brand-panel h1{font-size:2.2rem;font-weight:800;line-height:1.2;margin-bottom:1rem}
-.brand-panel h1 .accent{color:#F2B8CB}
-.brand-panel .tagline{color:rgba(255,255,255,.82);font-size:.98rem;line-height:1.6;margin-bottom:2.2rem}
-.feature{display:flex;align-items:center;gap:.9rem;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:4px;padding:.9rem 1.1rem;margin-bottom:.8rem;text-align:left}
-.feature .ic{width:40px;height:40px;border-radius:4px;background:rgba(176,58,98,.18);display:flex;align-items:center;justify-content:center;flex-shrink:0;color:#F2B8CB}
-.feature strong{display:block;font-size:.95rem}
-.feature small{color:rgba(255,255,255,.72);font-size:.82rem}
-.brand-footer{position:absolute;bottom:1.2rem;left:0;right:0;text-align:center;color:rgba(255,255,255,.5);font-size:.8rem;z-index:1}
-.form-panel{flex:1;display:flex;align-items:center;justify-content:center;padding:2.5rem}
-.form-box{width:100%;max-width:440px}
-.welcome{color:#B03A62;font-weight:700;letter-spacing:.18em;font-size:.8rem;text-transform:uppercase;margin-bottom:.5rem}
-.form-box h2{font-size:2rem;font-weight:600;font-family:"Fraunces",Georgia,serif;color:#24181D;margin-bottom:.4rem}
-.form-box .sub{color:#6b7280;margin-bottom:2rem}
-label.field-label{display:block;font-size:.78rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#374151;margin-bottom:.45rem}
-.input-wrap{position:relative;margin-bottom:1.4rem}
-.input-wrap .ic{position:absolute;left:1rem;top:50%;transform:translateY(-50%);color:#8A2A4B;display:flex}
-.input-wrap input{width:100%;padding:.95rem 2.8rem .95rem 3rem;border:2px solid #e5e7eb;border-radius:4px;font-size:1rem;font-family:inherit;outline:none;transition:.15s;background:#f9fafb}
-.input-wrap input:focus{border-color:#B03A62;background:#fff;box-shadow:0 0 0 4px rgba(176,58,98,.18)}
-.toggle-pass{position:absolute;right:1rem;top:50%;transform:translateY(-50%);background:none;border:0;color:#9ca3af;cursor:pointer;display:flex}
-.row-between{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.6rem}
-.remember{display:flex;align-items:center;gap:.45rem;color:#374151;font-size:.9rem;cursor:pointer}
-.remember input{width:16px;height:16px;accent-color:#B03A62}
-.forgot{color:#8A2A4B;font-weight:700;font-size:.9rem;text-decoration:none}
-.forgot:hover{text-decoration:underline}
-.btn-signin{width:100%;padding:1rem;border:0;border-radius:4px;background:#B03A62;color:#fff;font-size:1.05rem;font-weight:700;font-family:inherit;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:.6rem;transition:.15s}
-.btn-signin:hover{background:#8A2A4B;box-shadow:none}
-.auth-note{text-align:center;color:#9ca3af;font-size:.85rem;margin-top:1.8rem;border-top:1px solid #f3f4f6;padding-top:1.4rem}
-.auth-note strong{color:#8A2A4B}
-.alert{padding:.8rem 1rem;border-radius:4px;font-size:.9rem;margin-bottom:1.2rem;background:#fef2f2;border:1px solid #fecaca;color:#b91c1c}
-@media(max-width:900px){.brand-panel{display:none}.form-panel{min-height:100vh}}
+:root {
+  --brand: #B23A5B;
+  --brand-hover: #942B47;
+  --brand-light: #F8DDE1;
+  --brand-glow: rgba(178, 58, 91, 0.14);
+  --ink: #3B1F2B;
+  --ink-secondary: #52525B;
+  --muted: #71717A;
+  --bg: #FFF8F4;
+  --card-bg: #FFFFFF;
+  --border: #EDE8E3;
+  --input-border: #E4E4E7;
+  --input-bg: #FAFAFA;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg);
+  background-image: radial-gradient(circle at 50% 15%, rgba(248, 221, 225, 0.45) 0%, rgba(255, 248, 244, 0) 65%);
+  padding: 24px 16px;
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+}
+.login-container {
+  width: 100%;
+  max-width: 440px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.login-card {
+  width: 100%;
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 40px 36px;
+  box-shadow: 0 16px 40px -10px rgba(59, 31, 43, 0.08), 0 0 1px 1px rgba(237, 232, 227, 0.5);
+}
+@media (max-width: 480px) {
+  .login-card {
+    padding: 30px 22px;
+    border-radius: 16px;
+  }
+}
+.brand-header {
+  text-align: center;
+  margin-bottom: 26px;
+}
+.brand-logo-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  margin-bottom: 14px;
+  transition: opacity .15s ease;
+}
+.brand-logo-link:hover {
+  opacity: .88;
+}
+.brand-logo {
+  height: 38px;
+  width: auto;
+  max-width: 220px;
+  object-fit: contain;
+}
+.admin-badge {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--brand);
+  background: var(--brand-light);
+  padding: 4px 12px;
+  border-radius: 999px;
+  margin-bottom: 12px;
+}
+.login-title {
+  font-size: 23px;
+  font-weight: 800;
+  color: var(--ink);
+  letter-spacing: -0.025em;
+  line-height: 1.25;
+  margin-bottom: 6px;
+}
+.login-sub {
+  font-size: 13.5px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+.alert {
+  padding: 12px 14px;
+  border-radius: 10px;
+  font-size: 13px;
+  margin-bottom: 18px;
+  background: #FEF2F2;
+  border: 1px solid #FECACA;
+  color: #B91C1C;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  line-height: 1.4;
+}
+.alert svg {
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+.form-group {
+  margin-bottom: 16px;
+}
+label.field-label {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--ink);
+  margin-bottom: 6px;
+}
+.input-wrap {
+  position: relative;
+}
+.input-wrap .ic {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #9CA3AF;
+  display: flex;
+  align-items: center;
+  pointer-events: none;
+}
+.input-wrap input {
+  width: 100%;
+  height: 48px;
+  padding: 0 44px 0 42px;
+  border: 1.5px solid var(--input-border);
+  border-radius: 12px;
+  font-size: 14.5px;
+  font-family: inherit;
+  color: #18181B;
+  background: var(--input-bg);
+  outline: none;
+  transition: border-color .15s ease, box-shadow .15s ease, background-color .15s ease;
+}
+.input-wrap input::placeholder {
+  color: #A1A1AA;
+}
+.input-wrap input:focus {
+  border-color: var(--brand);
+  background: #FFFFFF;
+  box-shadow: 0 0 0 3.5px var(--brand-glow);
+}
+.toggle-pass {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: 0;
+  color: #9CA3AF;
+  cursor: pointer;
+  padding: 6px;
+  display: flex;
+  align-items: center;
+  border-radius: 6px;
+  transition: color .15s ease;
+}
+.toggle-pass:hover {
+  color: var(--ink);
+}
+.row-between {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 6px;
+  margin-bottom: 22px;
+  font-size: 13.5px;
+}
+.remember {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink-secondary);
+  cursor: pointer;
+  user-select: none;
+  font-weight: 500;
+}
+.remember input[type="checkbox"] {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--brand);
+  cursor: pointer;
+  border-radius: 4px;
+}
+.forgot {
+  color: var(--brand);
+  font-weight: 600;
+  text-decoration: none;
+  font-size: 13px;
+  transition: opacity .15s ease;
+}
+.forgot:hover {
+  text-decoration: underline;
+  opacity: 0.85;
+}
+.btn-signin {
+  width: 100%;
+  height: 50px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--brand);
+  color: #FFFFFF;
+  font-size: 15px;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: background-color .15s ease, transform .1s ease, box-shadow .15s ease;
+  box-shadow: 0 4px 14px rgba(178, 58, 91, 0.28);
+}
+.btn-signin:hover {
+  background: var(--brand-hover);
+  box-shadow: 0 6px 18px rgba(178, 58, 91, 0.38);
+  transform: translateY(-1px);
+}
+.btn-signin:active {
+  transform: translateY(0);
+}
+.auth-security-badge {
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid #F4F4F5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #A1A1AA;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.auth-security-badge svg {
+  color: #10B981;
+}
+.login-footer {
+  margin-top: 24px;
+  text-align: center;
+  font-size: 12.5px;
+  color: #8C7E83;
+  line-height: 1.6;
+}
+.login-footer a {
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: none;
+  transition: color .15s ease;
+}
+.login-footer a:hover {
+  color: var(--brand);
+  text-decoration: underline;
+}
 </style>
 </head>
 <body>
 
-<div class="brand-panel">
-  <div class="brand-inner">
-    <div class="logo-box">
-      {!! brand_logo_html('', setting('site_name', config('app.name'))) !!}
+<div class="login-container">
+  <div class="login-card">
+    <div class="brand-header">
+      <a href="{{ url('/') }}" class="brand-logo-link" title="Visit {{ setting('site_name', 'Skin Rosy') }}">
+        @php
+          $logoUrl = logo_url() ?: asset('assets/branding/skinrosy-logo-horizontal.svg');
+        @endphp
+        <img src="{{ $logoUrl }}" alt="{{ setting('site_name', 'Skin Rosy') }}" class="brand-logo" width="188" height="38">
+      </a>
+      <div><span class="admin-badge">Admin Portal</span></div>
+      <h1 class="login-title">Sign in to your account</h1>
+      <p class="login-sub">Enter your credentials to access the admin panel</p>
     </div>
-    <h1>Your complete<br><span class="accent">E-Commerce</span><br>platform</h1>
-    <p class="tagline">Manage orders, products, call center agents,<br>billing and analytics, all in one place.</p>
-
-    <div class="feature">
-      <span class="ic">
-        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 19m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/><path d="M17 19m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/><path d="M17 17h-11v-14h-2"/><path d="M6 5l14 1l-1 7h-13"/></svg>
-      </span>
-      <div>
-        <strong>Order Management</strong>
-        <small>Track orders, statuses and courier dispatch</small>
-      </div>
-    </div>
-    <div class="feature">
-      <span class="ic">
-        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14v-3a8 8 0 1 1 16 0v3"/><path d="M18 19c0 1.657 -2.686 3 -6 3"/><path d="M4 14a2 2 0 0 1 2 -2h1a2 2 0 0 1 2 2v3a2 2 0 0 1 -2 2h-1a2 2 0 0 1 -2 -2v-3z"/><path d="M15 14a2 2 0 0 1 2 -2h1a2 2 0 0 1 2 2v3a2 2 0 0 1 -2 2h-1a2 2 0 0 1 -2 -2v-3z"/></svg>
-      </span>
-      <div>
-        <strong>Call Center</strong>
-        <small>Distribute orders and track agent performance</small>
-      </div>
-    </div>
-    <div class="feature">
-      <span class="ic">
-        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M20 18v3"/><path d="M16 16v5"/><path d="M12 13v8"/><path d="M8 16v5"/><path d="M3 11c6 0 5 -5 9 -5s3 5 9 5"/></svg>
-      </span>
-      <div>
-        <strong>Live Dashboard</strong>
-        <small>Revenue, sales trends and reports</small>
-      </div>
-    </div>
-  </div>
-  <div class="brand-footer">{{ setting('site_name', config('app.name')) }} | Internal Admin | {{ date('Y') }}<br>Developed by Nur.</div>
-</div>
-
-<div class="form-panel">
-  <div class="form-box">
-    {!! brand_logo_html('form-logo', setting('site_name', config('app.name'))) !!}
-    <div class="welcome">Welcome Back</div>
-    <h2>Sign in to your account</h2>
-    <p class="sub">Enter your credentials to access the admin panel</p>
 
     @if(session('error'))
-      <div class="alert">{{ session('error') }}</div>
+      <div class="alert">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        <span>{{ session('error') }}</span>
+      </div>
     @endif
     @if($errors->any())
-      <div class="alert">{{ $errors->first() }}</div>
+      <div class="alert">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        <span>{{ $errors->first() }}</span>
+      </div>
     @endif
 
     <form action="{{ route('admin.login.submit') }}" method="POST">
       @csrf
-      <label class="field-label" for="email">Email Address</label>
-      <div class="input-wrap">
-        <span class="ic">
-          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-10z"/><path d="M3 7l9 6l9 -6"/></svg>
-        </span>
-        <input type="email" id="email" name="email" value="{{ old('email') }}" placeholder="you@example.com" required autofocus>
+
+      <div class="form-group">
+        <label class="field-label" for="email">Email Address</label>
+        <div class="input-wrap">
+          <span class="ic">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+          </span>
+          <input type="email" id="email" name="email" value="{{ old('email') }}" placeholder="admin@skinrosy.com" required autofocus autocomplete="username">
+        </div>
       </div>
 
-      <label class="field-label" for="password">Password</label>
-      <div class="input-wrap">
-        <span class="ic">
-          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-6z"/><path d="M11 16a1 1 0 1 0 2 0a1 1 0 0 0 -2 0"/><path d="M8 11v-4a4 4 0 1 1 8 0v4"/></svg>
-        </span>
-        <input type="password" id="password" name="password" placeholder="Your password" required>
-        <button type="button" class="toggle-pass" onclick="togglePass()" aria-label="Show password">
-          <svg id="eye-icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0"/><path d="M21 12c-2.4 4 -5.4 6 -9 6c-3.6 0 -6.6 -2 -9 -6c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6"/></svg>
-        </button>
+      <div class="form-group">
+        <label class="field-label" for="password">Password</label>
+        <div class="input-wrap">
+          <span class="ic">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          </span>
+          <input type="password" id="password" name="password" placeholder="Enter your password" required autocomplete="current-password">
+          <button type="button" class="toggle-pass" onclick="togglePass()" aria-label="Toggle password visibility">
+            <svg id="eye-icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0"/><path d="M21 12c-2.4 4 -5.4 6 -9 6c-3.6 0 -6.6 -2 -9 -6c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6"/></svg>
+          </button>
+        </div>
       </div>
 
       <div class="row-between">
         <label class="remember">
-          <input type="checkbox" name="remember">
-          Remember me
+          <input type="checkbox" name="remember" value="1">
+          <span>Remember me</span>
         </label>
-        <a href="#" class="forgot" onclick="alert('Contact the super admin to reset your password.');return false">Forgot password?</a>
+        <a href="#" class="forgot" onclick="alert('Please contact the super administrator to reset your credentials.');return false">Forgot password?</a>
       </div>
 
       <button type="submit" class="btn-signin">
-        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 8v-2a2 2 0 0 1 2 -2h7a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-7a2 2 0 0 1 -2 -2v-2"/><path d="M3 12h13l-3 -3"/><path d="M13 15l3 -3"/></svg>
-        Sign In
+        <span>Sign In to Dashboard</span>
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
       </button>
     </form>
 
-    <div class="auth-note">Authorised access only: <strong>{{ setting('site_name', config('app.name')) }}</strong></div>
+    <div class="auth-security-badge">
+      <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      <span>Encrypted & Authorized Access Only</span>
+    </div>
+  </div>
+
+  <div class="login-footer">
+    <p>{{ setting('site_name', 'Skin Rosy') }} &bull; Internal Administration &bull; {{ date('Y') }}</p>
+    <p>Developed by <a href="https://github.com/nur949" target="_blank" rel="noopener">Nur</a></p>
   </div>
 </div>
 
 <script>
 function togglePass(){
   const input = document.getElementById('password');
-  input.type = input.type === 'password' ? 'text' : 'password';
+  const eye = document.getElementById('eye-icon');
+  if (input.type === 'password') {
+    input.type = 'text';
+    eye.innerHTML = '<path d="M10.585 10.587a2 2 0 0 0 2.829 2.828"/><path d="M16.681 16.673a8.717 8.717 0 0 1 -4.681 1.327c-3.6 0 -6.6 -2 -9 -6c1.272 -2.12 2.712 -3.678 4.32 -4.674m2.86 -1.146a9.055 9.055 0 0 1 1.82 -.18c3.6 0 6.6 2 9 6c-.666 1.11 -1.379 2.067 -2.138 2.87"/><path d="M3 3l18 18"/>';
+  } else {
+    input.type = 'password';
+    eye.innerHTML = '<path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0"/><path d="M21 12c-2.4 4 -5.4 6 -9 6c-3.6 0 -6.6 -2 -9 -6c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6"/>';
+  }
 }
 </script>
 </body>

@@ -81,7 +81,7 @@ class HomeShowcaseSeeder extends Seeder
             Product::updateOrCreate(['slug' => $slug], [
                 'name' => $name,
                 'category_id' => $items[0]->category_id,
-                'brand' => 'Shohojkena Sets',
+                'brand' => 'Skin Rosy Sets',
                 'price' => $regular,
                 'sale_price' => round($final * 0.88 / 10) * 10,
                 'stock' => 15,

@@ -100,7 +100,7 @@ return [
         'fields' => [
             'sms_provider' => ['type' => 'select', 'label' => 'Gateway', 'options' => Sms::PROVIDERS, 'default' => 'bulksmsbd'],
             'sms_api_key' => ['type' => 'secret', 'label' => 'API key', 'help' => 'BulkSMSBD: from your bulksmsbd.net panel.'],
-            'sms_sender_id' => ['type' => 'text', 'label' => 'Sender ID', 'help' => 'The approved sender name or number, for example Shohojkena.'],
+            'sms_sender_id' => ['type' => 'text', 'label' => 'Sender ID', 'help' => 'The approved sender name or number, for example Skin Rosy.'],
             'sms_custom_url' => ['type' => 'secret', 'label' => 'Custom gateway URL', 'help' => 'Only for "Other gateway". A GET URL with {number} and {message}, for example https://api.example.com/send?key=XXXX&to={number}&text={message}'],
         ],
     ],
@@ -131,11 +131,11 @@ return [
                 'wholesale_intro' => ['type' => 'textarea', 'label' => 'Wholesale page text', 'rows' => 4, 'default' => 'Buying for a salon, pharmacy or shop? Open a wholesale account to see trade prices on every product that offers them. We check every application, usually within one working day.'],
             ]],
             'vendors' => ['label' => 'Vendors', 'fields' => [
-                'vendors_enabled' => ['type' => 'toggle', 'label' => 'Let other sellers apply to sell on Shohojkena', 'default' => false],
+                'vendors_enabled' => ['type' => 'toggle', 'label' => 'Let other sellers apply to sell on Skin Rosy', 'default' => false],
                 'vendor_commission' => ['type' => 'number', 'label' => 'Default commission (%)', 'default' => 10, 'help' => 'Taken from each vendor product sold. A vendor can have its own rate.'],
                 'vendor_min_payout' => ['type' => 'number', 'label' => 'Smallest payout a vendor can request (taka)', 'default' => 500],
                 'vendor_auto_approve_products' => ['type' => 'toggle', 'label' => 'Publish vendor products without review', 'default' => false],
-                'vendor_intro' => ['type' => 'textarea', 'label' => 'Sell on Shohojkena page text', 'rows' => 4, 'default' => 'Sell authentic Korean skincare to shoppers across Bangladesh. You list and stock your products, we handle the shop, payment and delivery, and pay out your earnings after each order is delivered.'],
+                'vendor_intro' => ['type' => 'textarea', 'label' => 'Sell on Skin Rosy page text', 'rows' => 4, 'default' => 'Sell authentic Korean skincare to shoppers across Bangladesh. You list and stock your products, we handle the shop, payment and delivery, and pay out your earnings after each order is delivered.'],
             ]],
         ],
     ],
@@ -151,7 +151,7 @@ return [
                 'openai_api_key' => ['type' => 'secret', 'encrypt' => true, 'label' => 'OpenAI API key (optional, paid)', 'help' => 'From platform.openai.com. OpenAI API use needs paid credits; a ChatGPT subscription does not include it. Stored encrypted and never shown again.'],
                 'openai_model' => ['type' => 'text', 'label' => 'OpenAI model', 'default' => 'gpt-4.1-mini', 'help' => 'For example gpt-4.1-mini (fast, low cost) or gpt-4.1.'],
                 'ai_openai_fallback' => ['type' => 'toggle', 'label' => 'Use OpenAI when Gemini is out of free quota (costs money)', 'default' => false, 'help' => 'Off: shoppers are told the assistant reached its free limit and are given the hotline.'],
-                'ai_bot_name' => ['type' => 'text', 'label' => 'Assistant name', 'default' => 'Shohojkena beauty advisor'],
+                'ai_bot_name' => ['type' => 'text', 'label' => 'Assistant name', 'default' => 'Skin Rosy beauty advisor'],
                 'ai_greeting' => ['type' => 'textarea', 'label' => 'First message', 'rows' => 2],
                 'ai_quick_replies' => ['type' => 'textarea', 'label' => 'Suggested questions', 'rows' => 4, 'help' => 'One per line, shown as tap-to-ask buttons.'],
                 'ai_instructions' => ['type' => 'textarea', 'label' => 'Extra instructions for the assistant', 'rows' => 4, 'help' => 'For example current offers to mention. The assistant still cannot change prices or skip the confirm step.'],
@@ -225,6 +225,7 @@ return [
             'sections' => ['label' => 'Sections', 'fields' => [
                 'home_concerns_show' => ['type' => 'toggle', 'label' => 'Shop by concern', 'default' => true],
                 'home_brands_show' => ['type' => 'toggle', 'label' => 'Search by brand', 'default' => true],
+                'home_look_show' => ['type' => 'toggle', 'label' => 'Shop the look section', 'default' => true],
                 'home_promo_show' => ['type' => 'toggle', 'label' => 'Sale banner', 'default' => true],
             ]],
             'copy' => ['label' => 'Headings and text', 'fields' => [
@@ -234,6 +235,7 @@ return [
                 'home_best_title' => ['type' => 'text', 'label' => 'Bestsellers heading'],
                 'home_brands_title' => ['type' => 'text', 'label' => 'Brands heading'],
                 'home_brands_text' => ['type' => 'text', 'label' => 'Brands text'],
+                'home_look_title' => ['type' => 'text', 'label' => 'Shop the look heading', 'default' => 'Shop the Look'],
                 'home_new_title' => ['type' => 'text', 'label' => 'New arrivals heading'],
             ]],
             'promo' => ['label' => 'Sale banner', 'fields' => [

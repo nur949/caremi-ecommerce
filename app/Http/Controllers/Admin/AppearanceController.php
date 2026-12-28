@@ -13,17 +13,18 @@ class AppearanceController extends Controller
 {
     /** Colour settings => [label, storefront CSS variable, default]. */
     public const COLORS = [
-        'theme_primary' => ['Primary Color', '--brand', '#B03A62'],
-        'theme_title' => ['Heading Color', '--title', '#6E1F3C'],
-        'theme_bar' => ['Top Bar & Footer', '--bar', '#7A2342'],
-        'theme_sale' => ['Sale & Offer Color', '--sale', '#C8243A'],
-        'theme_bg' => ['Background', '--bg', '#FFFAFB'],
-        'theme_ink' => ['Text Color', '--ink', '#24181D'],
+        'theme_primary' => ['Primary Color (Rosy Deep)', '--brand', '#B23A5B'],
+        'theme_title' => ['Heading Color (Plum)', '--title', '#3B1F2B'],
+        'theme_bar' => ['Top Bar & Footer (Plum)', '--bar', '#3B1F2B'],
+        'theme_sale' => ['Sale & Offer Color', '--sale', '#B23A5B'],
+        'theme_bg' => ['Background (Cream)', '--bg', '#FFF8F4'],
+        'theme_ink' => ['Text Color (Plum)', '--ink', '#3B1F2B'],
     ];
 
     /** Ready-made palettes: name => [primary, heading, bar, sale, background, text]. */
     public const PRESETS = [
-        'Blush Pink' => ['#B03A62', '#6E1F3C', '#7A2342', '#C8243A', '#FFFAFB', '#24181D'],
+        'SkinRosy Signature' => ['#B23A5B', '#3B1F2B', '#3B1F2B', '#B23A5B', '#FFF8F4', '#3B1F2B'],
+        'Blush Pink' => ['#B23A5B', '#3B1F2B', '#3B1F2B', '#B23A5B', '#FFF8F4', '#3B1F2B'],
         'Fresh Green' => ['#17622D', '#0F5228', '#1C4A2A', '#C8243A', '#FFFEFC', '#1C1F1D'],
         'K-Beauty Pink' => ['#D63F7A', '#8E1F4E', '#7A1C44', '#E0285A', '#FFFBFC', '#2A1A22'],
         'Korean Blue' => ['#1F5FBF', '#123E80', '#163A6B', '#D93A3A', '#FCFDFF', '#16202E'],
@@ -72,7 +73,7 @@ class AppearanceController extends Controller
         Setting::whereIn('key', array_merge(array_keys(self::COLORS), ['theme_font', 'theme_heading_font', 'theme_heading_weight', 'theme_radius']))->delete();
         Cache::forget('site_settings');
 
-        return back()->with('success', 'Colours, fonts and corners are back to the original Shohojkena look.');
+        return back()->with('success', 'Colours, fonts and corners are back to the original Skin Rosy look.');
     }
 
     /** CSS variables for the storefront, only for values that differ from the built-in theme. */

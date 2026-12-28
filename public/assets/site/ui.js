@@ -1,5 +1,5 @@
 /*
- * Shohojkena storefront: Alpine.js (CSP build) components plus AJAX helpers.
+ * CareMi storefront: Alpine.js (CSP build) components plus AJAX helpers.
  * Templates only reference plain properties and methods (no inline expressions),
  * which keeps the strict Content-Security-Policy intact.
  */
@@ -425,11 +425,35 @@
         openQuick: function (url) {
           var self = this, body = qs('[data-quick-body]');
           this.quickOpen = true; lockScroll(true);
-          if (this.quickCache[url]) { body.innerHTML = this.quickCache[url]; return; }
+          var playModalMedia = function () {
+            if (window.Alpine && window.Alpine.initTree) {
+              window.Alpine.initTree(body);
+            }
+            var v = qs('video', body);
+            if (v) {
+              v.muted = true;
+              v.playsInline = true;
+              v.setAttribute('playsinline', '');
+              v.setAttribute('muted', '');
+              v.setAttribute('autoplay', '');
+              var p = v.play();
+              if (p && p.catch) p.catch(function () {});
+            }
+          };
+          if (this.quickCache[url]) {
+            body.innerHTML = this.quickCache[url];
+            setTimeout(playModalMedia, 20);
+            return;
+          }
           body.innerHTML = loaderHTML('Loading product');
           fetch(url, { headers: { 'Accept': 'text/html', 'X-Requested-With': 'XMLHttpRequest' } })
             .then(function (r) { if (!r.ok) throw new Error(); return r.text(); })
-            .then(function (html) { self.quickCache[url] = html; body.innerHTML = html; paintHearts(); })
+            .then(function (html) {
+              self.quickCache[url] = html;
+              body.innerHTML = html;
+              paintHearts();
+              setTimeout(playModalMedia, 20);
+            })
             .catch(function () { self.closeAll(); toast('Could not load this product.', true); });
         }
       };
@@ -969,6 +993,10 @@
             this.price = input.dataset.price || '';
             this.oldPrice = input.dataset.old || '';
             this.save = input.dataset.save || '';
+            if (input.dataset.sku) {
+              var skuEl = qs('#pdp-sku-display', document);
+              if (skuEl) skuEl.textContent = input.dataset.sku;
+            }
           } else if (base) {
             this.price = base.dataset.basePrice || '';
             this.oldPrice = base.dataset.baseOld || '';
@@ -1135,25 +1163,6 @@
     });
 
     /* ---------- slider: scroll-snap carousel with arrows, progress, loop and autoplay ---------- */
-    /* ---------- home tabbed product row: one pane visible at a time ---------- */
-    Alpine.data('tabRow', function () {
-      return {
-        pick: function (e) {
-          var root = this.$root, i = e.currentTarget.dataset.tab;
-          root.querySelectorAll('[data-tab]').forEach(function (b) {
-            var on = b.dataset.tab === i;
-            b.classList.toggle('is-active', on);
-            b.setAttribute('aria-selected', on ? 'true' : 'false');
-          });
-          root.querySelectorAll('[data-pane]').forEach(function (p) {
-            var on = p.dataset.pane === i;
-            p.classList.toggle('is-active', on);
-            p.hidden = !on;
-          });
-        }
-      };
-    });
-
     Alpine.data('slider', function () {
       return {
         progress: 0,
@@ -1536,7 +1545,6 @@
     Alpine.data('reel', function () {
       return {
         playing: false,
-        visible: false,
         muted: true,
         started: false,
         ended: false,
@@ -1553,23 +1561,9 @@
           v.addEventListener('pause', function () { self.playing = false; });
           v.addEventListener('ended', function () { self.playing = false; self.ended = true; });
           window.addEventListener('ee:reel', function (e) { if (e.detail.id !== root.dataset.play && !v.paused) v.pause(); });
-          if (!('IntersectionObserver' in window)) return;
-          // Phones get a feed that plays by itself: muted, looping, only the reel on screen.
-          // Skipped for reduced motion and data saver; a tap still pauses.
-          var conn = navigator.connection || {};
-          var auto = window.matchMedia('(max-width: 639px)').matches && !window.matchMedia('(prefers-reduced-motion: reduce)').matches && !conn.saveData;
-          var paused = false;
-          if (auto) {
-            v.loop = true;
-            v.preload = 'metadata';
-            v.addEventListener('pause', function () { if (self.visible) paused = true; });
-            v.addEventListener('play', function () { paused = false; });
+          if ('IntersectionObserver' in window) {
+            new IntersectionObserver(function (en) { if (!en[0].isIntersecting && !v.paused) v.pause(); }, { threshold: 0.25 }).observe(root);
           }
-          new IntersectionObserver(function (en) {
-            self.visible = en[0].intersectionRatio >= 0.6;
-            if (auto && self.visible && v.paused && !paused) self.toggle();
-            else if (!self.visible) { paused = false; if (!v.paused) v.pause(); }
-          }, { threshold: [0, 0.25, 0.6, 0.9] }).observe(root);
         },
         toggle: function () {
           var v = this.video();
@@ -1601,14 +1595,23 @@
         init: function () {
           var root = this.$root, v = qs('video', root);
           if (!v || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-          var play = function () { var p = v.play(); if (p && p.catch) p.catch(function () {}); };
+          v.muted = true;
+          v.playsInline = true;
+          v.setAttribute('playsinline', '');
+          v.setAttribute('muted', '');
+          var play = function () {
+            v.muted = true;
+            v.playsInline = true;
+            var p = v.play();
+            if (p && p.catch) p.catch(function () {});
+          };
           v.addEventListener('playing', function () { root.classList.add('is-playing'); });
           v.addEventListener('pause', function () { root.classList.remove('is-playing'); });
           if (!('IntersectionObserver' in window)) { play(); return; }
           // Only clips the shopper can see play, so a long rail never downloads every video at once.
           new IntersectionObserver(function (en) {
             if (en[0].isIntersecting) play(); else if (!v.paused) v.pause();
-          }, { threshold: 0.5 }).observe(root);
+          }, { threshold: 0.3 }).observe(root);
           document.addEventListener('visibilitychange', function () { if (document.hidden && !v.paused) v.pause(); });
         }
       };
@@ -1621,237 +1624,28 @@
         get soundLabel() { return this.muted ? 'Turn sound on' : 'Turn sound off'; },
         get soundClass() { return this.muted ? '' : 'is-on'; },
         init: function () {
-          var v = qs('video', this.$root);
+          var root = this.$root, v = qs('video', root);
           qsa('.hreel video').forEach(function (x) { x.pause(); });
-          if (v) { var p = v.play(); if (p && p.catch) p.catch(function () {}); }
-          if (this.$root.dataset.play) send(this.$root.dataset.play, { method: 'POST' }).catch(function () {});
+          if (v) {
+            v.muted = true;
+            v.playsInline = true;
+            v.setAttribute('playsinline', '');
+            v.setAttribute('muted', '');
+            v.setAttribute('autoplay', '');
+            var p = v.play();
+            if (p && p.catch) p.catch(function () {});
+          }
+          if (root.dataset.play) send(root.dataset.play, { method: 'POST' }).catch(function () {});
         },
         toggleSound: function () {
           var v = qs('video', this.$root);
+          if (!v) return;
           v.muted = !v.muted;
           this.muted = v.muted;
-          if (v.paused) { var p = v.play(); if (p && p.catch) p.catch(function () {}); }
-        }
-      };
-    });
-
-    /* ---------- AI beauty advisor chat ----------
-       Everything the server or the model sends is written with textContent, so a reply can
-       never inject markup. Product, cart and order cards are built element by element. */
-    Alpine.data('aiChat', function () {
-      return {
-        open: false,
-        busy: false,
-        loaded: false,
-        closed: false,
-        get chatClass() { return (this.open ? 'is-open ' : '') + (this.busy ? 'is-busy ' : '') + (this.closed ? 'is-closed' : ''); },
-        get expanded() { return this.open ? 'true' : 'false'; },
-        init: function () {
-          var self = this, root = this.$root;
-          root.addEventListener('click', function (e) {
-            var ask = e.target.closest('[data-ask]');
-            if (ask) { e.preventDefault(); self.ask(ask.dataset.ask); return; }
-            var add = e.target.closest('[data-chat-add]');
-            if (add) { e.preventDefault(); self.addToCart(add); return; }
-            var confirm = e.target.closest('[data-chat-confirm]');
-            if (confirm) { e.preventDefault(); self.confirmOrder(confirm); }
-          });
-        },
-        toggle: function () { if (this.open) this.close(); else this.show(); },
-        show: function () {
-          var self = this;
-          this.open = true;
-          document.documentElement.classList.add('chat-open');
-          if (!this.loaded) this.loadHistory();
-          setTimeout(function () { var i = qs('[data-input]', self.$root); if (i && window.innerWidth > 640) i.focus(); }, 60);
-        },
-        close: function () { this.open = false; document.documentElement.classList.remove('chat-open'); },
-        log: function () { return qs('[data-log]', this.$root); },
-        loadHistory: function () {
-          var self = this;
-          this.loaded = true;
-          send(this.$root.dataset.history).then(function (d) {
-            if (!d.messages || !d.messages.length) self.bubble('bot', d.greeting || 'Hi! How can I help you today?');
-            (d.messages || []).forEach(function (m) {
-              if (m.text) self.bubble(m.role, m.text);
-              (m.cards || []).forEach(function (c) { self.card(c); });
-            });
-          }).catch(function () { self.bubble('bot', 'Hi! How can I help you today?'); });
-        },
-        key: function (e) {
-          if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); this.send(); }
-        },
-        grow: function (e) {
-          var t = e.target;
-          t.style.height = 'auto';
-          t.style.height = Math.min(t.scrollHeight, 120) + 'px';
-        },
-        ask: function (text) {
-          var input = qs('[data-input]', this.$root);
-          input.value = text;
-          this.send();
-        },
-        send: function () {
-          var self = this, input = qs('[data-input]', this.$root), text = (input.value || '').trim();
-          if (!text || this.busy || this.closed) return;
-          input.value = '';
-          input.style.height = 'auto';
-          var quick = qs('[data-quick-wrap]', this.$root); if (quick) quick.remove();
-          this.bubble('me', text);
-          this.busy = true;
-          var typing = this.typing();
-          send(this.$root.dataset.send, { body: { message: text.slice(0, 600) } })
-            .then(function (d) { typing.remove(); self.answer(d); })
-            .catch(function (err) {
-              typing.remove();
-              self.bubble('bot', err.message || 'Something went wrong. Please try again.');
-              if (/closed for security/i.test(err.message || '')) self.shut();
-            })
-            .then(function () { self.busy = false; });
-        },
-        answer: function (d) {
-          var self = this;
-          if (d.reply) this.bubble('bot', d.reply);
-          (d.cards || []).forEach(function (c) { self.card(c); });
-          if (typeof d.cart_count === 'number') window.dispatchEvent(new CustomEvent('ee:sync', { detail: { count: d.cart_count } }));
-          if (d.blocked) this.shut();
-        },
-        shut: function () {
-          this.closed = true;
-          var form = qs('.aichat-form', this.$root); if (form) form.remove();
-        },
-        el: function (tag, cls, text) {
-          var n = document.createElement(tag);
-          if (cls) n.className = cls;
-          if (text != null) n.textContent = text;
-          return n;
-        },
-        // Light formatting only: line breaks and **bold**, all as text nodes.
-        bubble: function (role, text) {
-          var b = this.el('div', 'aichat-msg ' + (role === 'me' ? 'is-me' : 'is-bot')), self = this;
-          String(text || '').split(/\n+/).forEach(function (line) {
-            line = line.replace(/^\s*[*\-]\s+/, '• ');
-            var p = self.el('p');
-            line.split(/(\*\*[^*]+\*\*)/).forEach(function (part) {
-              if (/^\*\*[^*]+\*\*$/.test(part)) p.appendChild(self.el('strong', null, part.slice(2, -2)));
-              else if (part) p.appendChild(document.createTextNode(part));
-            });
-            b.appendChild(p);
-          });
-          this.push(b);
-        },
-        typing: function () {
-          var t = this.el('div', 'aichat-msg is-bot aichat-typing');
-          t.setAttribute('aria-label', 'Typing');
-          for (var i = 0; i < 3; i++) t.appendChild(this.el('i'));
-          this.push(t);
-          return t;
-        },
-        push: function (node) {
-          var log = this.log();
-          log.appendChild(node);
-          log.scrollTop = log.scrollHeight;
-        },
-        safeUrl: function (u) { return /^(https?:)?\/\//.test(u || '') || /^\//.test(u || '') ? u : '#'; },
-        card: function (c) {
-          var self = this, wrap;
-          if (c.type === 'products' && c.items && c.items.length) {
-            wrap = this.el('div', 'aichat-products');
-            // One row per product: photo, brand, name, price, then the action.
-            c.items.forEach(function (p) {
-              var item = self.el('article', 'aichat-prod' + (p.in_stock ? '' : ' is-out'));
-              var a = self.el('a', 'aichat-prod-img'); a.href = self.safeUrl(p.url); a.tabIndex = -1;
-              if (p.image) { var img = self.el('img'); img.src = self.safeUrl(p.image); img.alt = p.name || ''; img.loading = 'lazy'; img.width = 88; img.height = 88; a.appendChild(img); }
-              if (p.off) a.appendChild(self.el('span', 'aichat-prod-off', '-' + p.off + '%'));
-              item.appendChild(a);
-              var body = self.el('div', 'aichat-prod-body');
-              if (p.brand) body.appendChild(self.el('span', 'aichat-prod-brand', p.brand));
-              var name = self.el('a', 'aichat-prod-name', p.name); name.href = self.safeUrl(p.url); body.appendChild(name);
-              if (p.note) body.appendChild(self.el('p', 'aichat-prod-note', p.note));
-              var price = self.el('div', 'aichat-prod-price');
-              price.appendChild(self.el('b', null, p.price));
-              if (p.old) price.appendChild(self.el('del', null, p.old));
-              body.appendChild(price);
-              var act = self.el('div', 'aichat-prod-act');
-              if (p.quick) {
-                var add = self.el('button', 'aichat-prod-add', 'Add to cart');
-                add.type = 'button'; add.dataset.chatAdd = String(p.id);
-                act.appendChild(add);
-              } else {
-                var pick = self.el('a', 'aichat-prod-add is-quiet', p.in_stock ? 'Choose size' : 'Out of stock');
-                pick.href = self.safeUrl(p.url); act.appendChild(pick);
-              }
-              var view = self.el('a', 'aichat-prod-link', 'Details'); view.href = self.safeUrl(p.url);
-              act.appendChild(view);
-              body.appendChild(act);
-              item.appendChild(body);
-              wrap.appendChild(item);
-            });
-          } else if (c.type === 'cart' && c.lines) {
-            wrap = this.el('div', 'aichat-cart');
-            wrap.appendChild(this.el('strong', 'aichat-card-title', 'Your cart'));
-            c.lines.forEach(function (l) {
-              var row = self.el('div', 'aichat-row');
-              row.appendChild(self.el('span', null, l.qty + ' x ' + l.name));
-              row.appendChild(self.el('b', null, l.line_total));
-              wrap.appendChild(row);
-            });
-            var total = this.el('div', 'aichat-row is-total');
-            total.appendChild(this.el('span', null, 'Subtotal'));
-            total.appendChild(this.el('b', null, c.total));
-            wrap.appendChild(total);
-          } else if (c.type === 'confirm' && c.summary && c.token) {
-            var s = c.summary;
-            wrap = this.el('div', 'aichat-confirm');
-            wrap.appendChild(this.el('strong', 'aichat-card-title', 'Check your order'));
-            (s.items || []).forEach(function (i) { wrap.appendChild(self.el('p', 'aichat-line', i)); });
-            [['Delivery', s.delivery], ['Discount', s.discount], ['Total', s.total]].forEach(function (r) {
-              if (!r[1]) return;
-              var row = self.el('div', 'aichat-row' + (r[0] === 'Total' ? ' is-total' : ''));
-              row.appendChild(self.el('span', null, r[0]));
-              row.appendChild(self.el('b', null, r[1]));
-              wrap.appendChild(row);
-            });
-            wrap.appendChild(this.el('p', 'aichat-ship', [s.name, s.phone, s.address, s.payment].filter(Boolean).join(' / ')));
-            var btn = this.el('button', 'btn btn-block aichat-confirm-btn', 'Confirm order');
-            btn.type = 'button'; btn.dataset.chatConfirm = c.token;
-            wrap.appendChild(btn);
-            wrap.appendChild(this.el('p', 'aichat-hint', 'Nothing is ordered until you press Confirm.'));
+          if (v.paused) {
+            var p = v.play();
+            if (p && p.catch) p.catch(function () {});
           }
-          if (wrap) this.push(wrap);
-        },
-        addToCart: function (btn) {
-          var self = this;
-          if (btn.disabled) return;
-          btn.disabled = true;
-          send(EE.routes.add, { body: { product_id: btn.dataset.chatAdd, qty: 1 } }).then(function (d) {
-            syncCart(d);
-            window.dispatchEvent(new CustomEvent('ee:cart', { detail: { count: d.count, total: d.total, open: false } }));
-            btn.textContent = 'Added';
-            btn.classList.add('is-done');
-          }).catch(function (e) { btn.disabled = false; self.bubble('bot', e.message); });
-        },
-        confirmOrder: function (btn) {
-          var self = this;
-          if (btn.disabled) return;
-          btn.disabled = true;
-          btn.classList.add('is-loading');
-          send(this.$root.dataset.confirm, { body: { token: btn.dataset.chatConfirm } }).then(function (d) {
-            btn.classList.remove('is-loading');
-            btn.textContent = 'Order placed';
-            btn.classList.add('is-done');
-            self.bubble('bot', d.reply);
-            if (d.order && d.order.track) {
-              var a = self.el('a', 'aichat-track', 'Track order ' + d.order.number);
-              a.href = self.safeUrl(d.order.track);
-              self.push(a);
-            }
-            window.dispatchEvent(new CustomEvent('ee:sync', { detail: { count: d.cart_count || 0 } }));
-          }).catch(function (e) {
-            btn.classList.remove('is-loading');
-            btn.disabled = false;
-            self.bubble('bot', e.message);
-          });
         }
       };
     });
@@ -1948,110 +1742,3 @@
     form.addEventListener('focusout', function () { clearTimeout(timer); send(); });
   });
 })();
-
-/* ---------- Home page butterflies and falling petals ----------
-   Butterflies wander toward random points, bank into their heading, zigzag, glide, and
-   sometimes hover in place with slow wing beats. Petals and a few leaves drift down, sway
-   and flip. Transform only, paused in hidden tabs, skipped for reduced motion. */
-(function () {
-  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var small = window.innerWidth < 640;
-  var rnd = function (a, b) { return a + Math.random() * (b - a); };
-
-  var petals = document.querySelector('[data-petals]');
-  if (petals && reduce) petals.remove();
-  else if (petals) {
-    var shapes = {
-      petal: '<path d="M12 1 C19 5 22 14 15 23 L12 20.5 L9 23 C2 14 5 5 12 1 Z"/><path class="petal-rib" d="M12 4 C12.5 10 12.4 15 12 20"/>',
-      round: '<path d="M12 2 C20 3 23 12 19 19 C16 23 8 23 5 19 C1 12 4 3 12 2 Z"/>',
-      leaf: '<path d="M12 1 C20 7 21 17 12 23 C3 17 4 7 12 1 Z"/><path class="petal-rib" d="M12 3 L12 22 M12 9 L8 7 M12 13 L16 11 M12 17 L8.5 15"/>'
-    };
-    var count = small ? 8 : 16, html = '';
-    for (var i = 0; i < count; i++) {
-      var leaf = i % 5 === 4, kind = leaf ? 'leaf' : (i % 3 === 0 ? 'round' : 'petal');
-      var tone = leaf ? 'petal-leaf' : (i % 2 ? 'petal-pale' : 'petal-pink');
-      var d = rnd(13, 22);
-      var style = '--x:' + rnd(0, 100).toFixed(1) + 'vw;--s:' + rnd(small ? 11 : 13, small ? 16 : 22).toFixed(0) + 'px;--d:' + d.toFixed(1) + 's;--delay:-' + rnd(0, d).toFixed(1) + 's;'
-        + '--drift:' + rnd(-18, 18).toFixed(0) + 'vw;--sway:' + rnd(2.2, 3.8).toFixed(1) + 's;--swing:' + rnd(16, 40).toFixed(0) + 'px;--spin:' + rnd(3.5, 7).toFixed(1) + 's';
-      html += '<div class="petal" style="' + style + '"><div class="petal-sway"><svg viewBox="0 0 24 24" class="' + tone + '">' + shapes[kind] + '</svg></div></div>';
-    }
-    petals.innerHTML = html;
-    petals.classList.add('is-on');
-  }
-
-  var sky = document.querySelector('[data-butterflies]');
-  if (!sky || !window.requestAnimationFrame) return;
-  if (reduce) { sky.remove(); return; }
-
-  var els = [].slice.call(sky.querySelectorAll('.bfly'));
-  if (small) { els.slice(2).forEach(function (el) { el.remove(); }); els = els.slice(0, 2); }
-  sky.classList.add('is-on');
-
-  var W = window.innerWidth, H = window.innerHeight;
-  window.addEventListener('resize', function () { W = window.innerWidth; H = window.innerHeight; }, { passive: true });
-  var pick = function (f) { f.tx = rnd(0.06, 0.94) * W; f.ty = rnd(0.18, 0.88) * H; f.speed = rnd(34, 66); };
-  var mode = function (f, name) {
-    if (f.mode === name) return;
-    f.mode = name;
-    f.el.classList.toggle('is-glide', name === 'glide');
-    f.el.classList.toggle('is-rest', name === 'rest');
-  };
-
-  var flies = els.map(function (el, i) {
-    var f = { el: el, x: rnd(0.1, 0.9) * W, y: rnd(0.3, 0.85) * H, vx: 0, vy: 0, tx: 0, ty: 0, speed: 50, phase: rnd(0, 6.28), until: 0, mode: 'fly' };
-    pick(f);
-    setTimeout(function () { el.classList.add('is-in'); }, 600 + i * 900);
-    return f;
-  });
-
-  var last = performance.now(), running = true;
-  function tick(now) {
-    if (!running) return;
-    var dt = Math.min((now - last) / 1000, 0.05);
-    last = now;
-    flies.forEach(function (f) {
-      if (now > f.until) {
-        var r = Math.random();
-        if (f.mode !== 'fly') { mode(f, 'fly'); f.until = now + rnd(2500, 6000); }
-        else if (r < 0.25) { mode(f, 'rest'); f.until = now + rnd(1500, 3200); }
-        else if (r < 0.6) { mode(f, 'glide'); f.until = now + rnd(800, 1800); }
-        else f.until = now + rnd(1500, 4000);
-      }
-      var dx = f.tx - f.x, dy = f.ty - f.y, d = Math.sqrt(dx * dx + dy * dy) || 1;
-      if (d < 50) pick(f);
-      var want = f.mode === 'rest' ? 4 : (f.mode === 'glide' ? f.speed * 0.8 : f.speed);
-      // Real butterflies zigzag: a pull toward the target plus quick random kicks while flapping.
-      var kick = f.mode === 'fly' ? 90 : 0;
-      f.vx += (dx / d * want - f.vx) * dt * 1.2 + rnd(-kick, kick) * dt;
-      f.vy += (dy / d * want - f.vy) * dt * 1.2 + rnd(-kick, kick) * dt;
-      f.phase += dt * (f.mode === 'fly' ? 3.2 : 1.2);
-      f.x += f.vx * dt;
-      f.y += f.vy * dt + Math.cos(f.phase * 1.9) * dt * (f.mode === 'fly' ? 22 : 6);
-
-      var v = Math.sqrt(f.vx * f.vx + f.vy * f.vy) || 1, wob = Math.sin(f.phase) * (f.mode === 'fly' ? 10 : 3);
-      var x = f.x - f.vy / v * wob, y = f.y + f.vx / v * wob;
-      var heading = f.mode === 'rest' ? 0 : Math.atan2(f.vy, f.vx) * 57.2958 + 90;
-      // Turn smoothly toward the heading instead of snapping.
-      f.angle = f.angle === undefined ? heading : f.angle + (((heading - f.angle + 540) % 360) - 180) * Math.min(dt * 3, 1);
-
-      f.el.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,0) rotate(' + (f.angle + Math.sin(f.phase * 0.7) * 8).toFixed(1) + 'deg)';
-    });
-    requestAnimationFrame(tick);
-  }
-  document.addEventListener('visibilitychange', function () {
-    running = !document.hidden;
-    if (running) { last = performance.now(); requestAnimationFrame(tick); }
-  });
-  requestAnimationFrame(tick);
-})();
-
-/* ---------- coupon tickets: tap the code to copy it ---------- */
-document.addEventListener('click', function (e) {
-  var btn = e.target.closest('[data-copy]');
-  if (!btn) return;
-  var code = btn.dataset.copy, done = function () {
-    window.dispatchEvent(new CustomEvent('ee:toast', { detail: { msg: 'Code ' + code + ' copied. Use it at checkout.', error: false } }));
-  };
-  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(code).then(done, done);
-  else done();
-});

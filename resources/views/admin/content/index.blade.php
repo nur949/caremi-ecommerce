@@ -33,7 +33,7 @@
           <li class="dempty">Nothing here yet.</li>
         @endforelse
       </ul>
-      <p class="form-hint mt-3">{{ $tab === 'sliders' ? 'Banner artwork: 1920 x 600 px desktop, 780 x 640 px phone. The order follows each slide\'s sort order.' : 'Switch an item off to hide it without deleting it.' }}</p>
+      <p class="form-hint mt-3">{{ $tab === 'sliders' ? 'Banner artwork: 1920 x 600 px desktop, 780 x 640 px phone. The order follows each slide\'s sort order.' : ($tab === 'looks' ? 'Click Edit to manage the photo, title, and interactive product pins. Switch off to hide.' : 'Switch an item off to hide it without deleting it.') }}</p>
     @elseif ($tab === 'pages')
       <div class="dcard-head"><h2 class="dcard-title with-ico">{!! icon('file-text') !!} Website Content Pages</h2><a href="{{ route('admin.resource.create', 'pages') }}" class="btn btn-sm btn-primary">{!! icon('plus') !!} Add New Page</a></div>
       <div class="table-responsive">

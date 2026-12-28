@@ -1,12 +1,12 @@
 @extends('layouts.site')
 @section('title', $category ? \App\Models\Article::CATEGORIES[$category].' | Beauty Journal' : 'Beauty Journal')
-@section('description', 'Korean skincare routines, ingredient guides and honest product notes from the Shohojkena team.')
+@section('description', 'Korean skincare routines, ingredient guides and honest product notes from the Skin Rosy team.')
 @if ($search !== '') @section('robots', 'noindex, follow') @endif
 @section('content')
 <section class="page-head">
     <div class="wrap">
         <nav class="crumbs" aria-label="Breadcrumb"><a href="{{ route('home') }}">Home</a><span aria-current="page">Beauty Journal</span></nav>
-        <h1>Shohojkena Beauty Journal</h1>
+        <h1>Skin Rosy Beauty Journal</h1>
         <p class="list-intro">Your guide to Korean skincare: routines, ingredients and the products worth knowing.</p>
     </div>
 </section>

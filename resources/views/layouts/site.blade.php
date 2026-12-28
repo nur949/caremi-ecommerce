@@ -5,16 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     @php
-        $siteName = setting('site_name', 'Shohojkena');
+        $siteName = setting('site_name', 'Skin Rosy');
         $pageTitle = trim($__env->yieldContent('title'));
         $fullTitle = $pageTitle ? $pageTitle.' | '.$siteName : setting('meta_title', $siteName);
         $metaDesc = trim($__env->yieldContent('description')) ?: setting('meta_description');
         $ogImage = trim($__env->yieldContent('og_image')) ?: media(setting('og_image'));
         $favicon = media(setting('favicon')) ?: asset('favicon.svg');
         $hotline = setting('hotline') ?: setting('phone');
-        // Page 2+ of a listing is its own page for search engines; other query strings are not.
-        $pageNo = (int) request()->query('page', 1);
-        $canonical = trim($__env->yieldContent('canonical')) ?: url()->current().($pageNo > 1 ? '?page='.$pageNo : '');
+        $canonical = trim($__env->yieldContent('canonical')) ?: url()->current();
     @endphp
     <title>{{ $fullTitle }}</title>
     @if ($metaDesc)<meta name="description" content="{{ \Illuminate\Support\Str::limit(strip_tags($metaDesc), 160) }}">@endif
@@ -27,13 +25,7 @@
     <meta property="og:type" content="@yield('og_type', 'website')">
     @if ($ogImage)<meta property="og:image" content="{{ $ogImage }}">@endif
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="{{ $fullTitle }}">
-    @if ($metaDesc)<meta name="twitter:description" content="{{ \Illuminate\Support\Str::limit(strip_tags($metaDesc), 200) }}">@endif
-    @if ($ogImage)<meta name="twitter:image" content="{{ $ogImage }}">@endif
-    <meta property="og:locale" content="en_US">
-    @if ($gsv = setting('google_site_verification'))<meta name="google-site-verification" content="{{ $gsv }}">@endif
-    @if ($bsv = setting('bing_site_verification'))<meta name="msvalidate.01" content="{{ $bsv }}">@endif
-    <meta name="theme-color" content="#FBEAEF">
+    <meta name="theme-color" content="#B23A5B">
     <link rel="icon" href="{{ $favicon }}">
     <link rel="apple-touch-icon" href="{{ media(setting('favicon')) ?: asset('apple-touch-icon.png') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -203,8 +195,8 @@
                 <a href="{{ route('routine') }}">Routine builder</a>
                 <a href="{{ route('reels') }}">Beauty Reels</a>
                 <a href="{{ route('journal') }}">Beauty Journal</a>
-                <a href="{{ route('page', 'why-caremi') }}">Why Shohojkena</a>
-                <a href="{{ route('page', 'about-us') }}">About Shohojkena</a>
+                <a href="{{ route('page', 'why-skin-rosy') }}">Why Skin Rosy</a>
+                <a href="{{ route('page', 'about-us') }}">About Skin Rosy</a>
             </div>
         </div>
         <div class="ftr-col" x-data="footCol" x-bind:class="colClass">
@@ -217,8 +209,6 @@
                 <a href="{{ route('faq') }}">FAQ</a>
                 <a href="{{ route('contact') }}">Contact us</a>
                 @if ($hasStores)<a href="{{ route('stores') }}">Our stores</a>@endif
-                @if (setting('wholesale_enabled', '0') === '1')<a href="{{ route('wholesale') }}">Become a wholesaler</a>@endif
-                @if (setting('vendors_enabled', '0') === '1' && Route::has('vendor.register'))<a href="{{ route('vendor.register') }}">Sell on {{ setting('site_name', 'Shohojkena') }}</a>@endif
             </div>
         </div>
         <div class="ftr-contact">
@@ -244,70 +234,13 @@
             <span>&copy; {{ now('Asia/Dhaka')->year }} {{ $siteName }}</span>
             <a href="{{ route('page', 'privacy-policy') }}">Privacy</a>
             <a href="{{ route('page', 'terms-and-conditions') }}">Terms</a>
-            <span>Developed by Nur.</span>
+            <span>Developed by <a href="https://github.com/nur949" target="_blank" rel="noopener">Nur</a></span>
         </div>
     </div>
 </footer>
 
 @if ($wa = setting('whatsapp'))
     <a class="wa-float" href="https://wa.me/{{ preg_replace('/\D/', '', $wa) }}" target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp">{!! icon('whatsapp') !!}</a>
-@endif
-
-@if (setting('ai_enabled') === '1' && \App\Services\Ai\AiModel::configured())
-    @php
-        $botName = setting('ai_bot_name', 'Shohojkena beauty advisor');
-        $botInitials = \Illuminate\Support\Str::of($botName)->before(',')->trim()->substr(0, 2)->value() ?: 'Mi';
-        $quickReplies = collect(preg_split('/\R/', (string) setting('ai_quick_replies', "Suggest a routine for oily skin\nBest sunscreen for humid weather\nI have acne, what should I use?\nTrack my order")))->map(fn ($q) => trim($q))->filter()->take(4);
-    @endphp
-    {{-- AI beauty advisor. Messages are drawn with textContent in ui.js, never as HTML. --}}
-    <div class="aichat" x-data="aiChat" x-bind:class="chatClass" x-on:keydown.escape="close"
-         data-history="{{ route('chat.history') }}" data-send="{{ route('chat.message') }}" data-confirm="{{ route('chat.confirm') }}">
-        <button type="button" class="aichat-launch" x-on:click="toggle" x-bind:aria-expanded="expanded" aria-controls="aichat-panel" aria-expanded="false">
-            <span class="aichat-dot aichat-bot" aria-hidden="true">
-                <svg viewBox="0 0 40 40" width="40" height="40" focusable="false">
-                    <path class="gal-hair" d="M8 23 C7.5 11 13.5 5 20 5 C26.5 5 32.5 11 32 23 L32.4 31 C32.6 34.2 29.6 35.2 27.6 33.4 L12.4 33.4 C10.4 35.2 7.4 34.2 7.6 31 Z"/>
-                    <ellipse class="gal-skin" cx="20" cy="21.5" rx="8.8" ry="9.8"/>
-                    <path class="gal-hair" d="M10.8 19 C11.6 11.6 15.6 9 20.2 9 C25 9 28.8 12 29.2 18.6 C26.2 15.4 23.4 14.4 20.4 15.6 C17.6 16.8 14.4 17.8 10.8 19 Z"/>
-                    <g class="gal-flower">
-                        <circle cx="28.2" cy="9.4" r="1.9"/><circle cx="31" cy="11.2" r="1.9"/><circle cx="30.2" cy="14.2" r="1.9"/><circle cx="26.8" cy="14" r="1.9"/><circle cx="25.9" cy="10.9" r="1.9"/>
-                        <circle class="gal-flower-mid" cx="28.4" cy="11.9" r="1.4"/>
-                    </g>
-                    <g class="gal-eyes">
-                        <ellipse cx="16.4" cy="22.4" rx="1.45" ry="1.75"/><ellipse cx="23.6" cy="22.4" rx="1.45" ry="1.75"/>
-                        <circle class="gal-shine" cx="16.9" cy="21.7" r=".5"/><circle class="gal-shine" cx="24.1" cy="21.7" r=".5"/>
-                    </g>
-                    <path class="gal-lash" d="M14.6 20.4 L13.8 19.7 M25.4 20.4 L26.2 19.7"/>
-                    <ellipse class="gal-blush" cx="14.2" cy="26" rx="2.1" ry="1.2"/>
-                    <ellipse class="gal-blush" cx="25.8" cy="26" rx="2.1" ry="1.2"/>
-                    <path class="gal-smile" d="M17.9 27.3 Q20 29.3 22.1 27.3"/>
-                    <rect class="gal-headset" x="8.6" y="20.2" width="2.8" height="5.6" rx="1.2"/>
-                    <path class="gal-mic" d="M10 25.6 C10.2 29.4 12.6 31 15.8 31"/>
-                    <circle class="gal-headset" cx="16.4" cy="31" r="1.3"/>
-                </svg>
-            </span>
-            <span class="aichat-launch-text">Need help choosing?</span>
-        </button>
-        <section class="aichat-panel" id="aichat-panel" role="dialog" aria-label="{{ $botName }}" x-show="open" style="display:none">
-            <header class="aichat-head">
-                {{-- Only the shop logo up top; the dialog keeps the advisor name as its accessible label. --}}
-                <span class="aichat-brand">@if ($chatLogo = brand_logo(true))<img src="{{ $chatLogo }}" alt="{{ setting('site_name', 'Shohojkena') }}" width="150" height="42">@else{{ setting('site_name', 'Shohojkena') }}@endif</span>
-                <button type="button" class="aichat-x" x-on:click="close" aria-label="Close chat">{!! icon('x') !!}</button>
-            </header>
-            <div class="aichat-log" data-log aria-live="polite"></div>
-            @if ($quickReplies->isNotEmpty())
-                <div class="aichat-quick" data-quick-wrap>
-                    @foreach ($quickReplies as $q)
-                        <button type="button" data-ask="{{ $q }}">{{ $q }}</button>
-                    @endforeach
-                </div>
-            @endif
-            <form class="aichat-form" x-on:submit.prevent="send">
-                <label for="aichat-input" class="sr-only">Your message</label>
-                <textarea id="aichat-input" data-input rows="1" maxlength="600" placeholder="Ask about products or your order" x-on:keydown="key" x-on:input="grow"></textarea>
-                <button type="submit" class="aichat-send" x-bind:disabled="busy" aria-label="Send message">{!! icon('send') !!}</button>
-            </form>
-        </section>
-    </div>
 @endif
 
 <div class="overlay" x-show="overlayOn" x-on:click="closeAll" x-transition.opacity style="display:none"></div>
@@ -319,10 +252,10 @@
     </div>
     <div class="drawer-body mnav">
         <div class="mnav-quick">
-            <a href="{{ route('offers') }}">{!! icon('tag') !!}<span>Offers</span></a>
-            <a href="{{ route('reels') }}">{!! icon('play') !!}<span>Reels</span></a>
-            <a href="{{ route('routine') }}">{!! icon('sparkle') !!}<span>Routine</span></a>
-            <a href="{{ route('track') }}">{!! icon('truck') !!}<span>Track</span></a>
+            <a href="{{ route('offers') }}">Offers</a>
+            <a href="{{ route('reels') }}">Reels</a>
+            <a href="{{ route('routine') }}">Routine</a>
+            <a href="{{ route('track') }}">Track</a>
         </div>
         <p class="mnav-title">Categories</p>
         @foreach ($navCategories as $c)
@@ -351,17 +284,7 @@
         <p class="mnav-title">Help</p>
         <a class="mnav-link" href="{{ route('faq') }}">FAQ {!! icon('chevron-right') !!}</a>
         <a class="mnav-link" href="{{ route('contact') }}">Contact us {!! icon('chevron-right') !!}</a>
-        @if ($hotline || setting('whatsapp'))
-            {{-- A quiet help card closes the menu: call or WhatsApp in one tap. --}}
-            <div class="mnav-help">
-                <p class="mnav-help-title">Need help choosing?</p>
-                <p class="mnav-help-text">Our skincare team answers {{ setting('business_hours', 'every day') }}.</p>
-                <div class="mnav-help-act">
-                    @if ($hotline)<a href="tel:{{ preg_replace('/[^\d+]/', '', $hotline) }}">{!! icon('phone') !!} Call</a>@endif
-                    @if ($waNo = setting('whatsapp'))<a href="https://wa.me/{{ preg_replace('/\D/', '', $waNo) }}" target="_blank" rel="noopener">{!! icon('whatsapp') !!} WhatsApp</a>@endif
-                </div>
-            </div>
-        @endif
+        @if ($hotline)<a class="mnav-link" href="tel:{{ preg_replace('/[^\d+]/', '', $hotline) }}">Call {{ $hotline }} {!! icon('phone') !!}</a>@endif
     </div>
 </aside>
 

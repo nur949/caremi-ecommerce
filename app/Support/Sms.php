@@ -102,7 +102,7 @@ class Sms
             '{total}' => $order ? money($order->total) : '',
             '{courier}' => $order?->courier_label ?? '',
             '{tracking_id}' => $order?->tracking_code ?: ($order?->consignment_id ?? ''),
-            '{site_name}' => (string) setting('site_name', 'Shohojkena'),
+            '{site_name}' => (string) setting('site_name', 'Skin Rosy'),
         ], $extra));
     }
 

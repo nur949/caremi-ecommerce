@@ -271,9 +271,9 @@ class ChatAnswerSeeder extends Seeder
                 'banglish' => ['product original', 'product ki original', 'eigula ki original', 'fake na to', 'authentic product', 'original korean product', 'asol product to', 'original to'],
                 'bn' => ['প্রোডাক্ট কি অরিজিনাল', 'প্রোডাক্ট অরিজিনাল তো', 'এগুলো কি আসল', 'নকল না তো', 'আসল প্রোডাক্ট তো'],
                 'answer' => [
-                    'en' => 'Yes. Shohojkena sells authentic Korean skincare only. You can read how we source it here: {authenticity_url}',
-                    'banglish' => 'Ji, Shohojkena te shudhu authentic Korean skincare pawa jay. Kivabe source kori dekhte paren: {authenticity_url}',
-                    'bn' => 'জি, Shohojkena তে শুধু অরিজিনাল কোরিয়ান স্কিনকেয়ার পাওয়া যায়। আমরা কিভাবে সংগ্রহ করি দেখুন: {authenticity_url}',
+                    'en' => 'Yes. Skin Rosy sells authentic Korean skincare only. You can read how we source it here: {authenticity_url}',
+                    'banglish' => 'Ji, Skin Rosy te shudhu authentic Korean skincare pawa jay. Kivabe source kori dekhte paren: {authenticity_url}',
+                    'bn' => 'জি, Skin Rosy তে শুধু অরিজিনাল কোরিয়ান স্কিনকেয়ার পাওয়া যায়। আমরা কিভাবে সংগ্রহ করি দেখুন: {authenticity_url}',
                 ],
             ],
             [ // returns
@@ -361,9 +361,9 @@ class ChatAnswerSeeder extends Seeder
                 'banglish' => ['apni ke', 'tumi ke', 'apni ki bot', 'apni ki manush', 'apni ki korte paren'],
                 'bn' => ['আপনি কে', 'আপনি কি বট', 'আপনি কি মানুষ'],
                 'answer' => [
-                    'en' => 'I am {bot_name}, the Shohojkena AI shopping assistant. I can suggest products for your skin, answer delivery and payment questions, and take your order here. For a person, call {hotline}.',
-                    'banglish' => 'Ami {bot_name}, Shohojkena er AI shopping assistant. Skin er jonno product suggest, delivery ar payment er uttor, ar ekhane order nite pari. Manush er sathe kotha bolte {hotline} e call korun.',
-                    'bn' => 'আমি {bot_name}, Shohojkena এর AI শপিং সহকারী। ত্বকের জন্য প্রোডাক্ট সাজেস্ট, ডেলিভারি ও পেমেন্টের উত্তর, আর এখানেই অর্ডার নিতে পারি। মানুষের সাথে কথা বলতে {hotline} নম্বরে কল করুন।',
+                    'en' => 'I am {bot_name}, the Skin Rosy AI shopping assistant. I can suggest products for your skin, answer delivery and payment questions, and take your order here. For a person, call {hotline}.',
+                    'banglish' => 'Ami {bot_name}, Skin Rosy er AI shopping assistant. Skin er jonno product suggest, delivery ar payment er uttor, ar ekhane order nite pari. Manush er sathe kotha bolte {hotline} e call korun.',
+                    'bn' => 'আমি {bot_name}, Skin Rosy এর AI শপিং সহকারী। ত্বকের জন্য প্রোডাক্ট সাজেস্ট, ডেলিভারি ও পেমেন্টের উত্তর, আর এখানেই অর্ডার নিতে পারি। মানুষের সাথে কথা বলতে {hotline} নম্বরে কল করুন।',
                 ],
             ],
             [ // goodbye
@@ -371,9 +371,9 @@ class ChatAnswerSeeder extends Seeder
                 'banglish' => ['allah hafez', 'accha bye', 'thik ache bye', 'pore kotha hobe'],
                 'bn' => ['আল্লাহ হাফেজ', 'বিদায়', 'ঠিক আছে বাই'],
                 'answer' => [
-                    'en' => 'Thank you for visiting Shohojkena. Come back any time!',
-                    'banglish' => 'Allah hafez! Shohojkena te asar jonno dhonnobad. Jekono somoy message korben.',
-                    'bn' => 'আল্লাহ হাফেজ! Shohojkena তে আসার জন্য ধন্যবাদ। যেকোনো সময় মেসেজ করবেন।',
+                    'en' => 'Thank you for visiting Skin Rosy. Come back any time!',
+                    'banglish' => 'Allah hafez! Skin Rosy te asar jonno dhonnobad. Jekono somoy message korben.',
+                    'bn' => 'আল্লাহ হাফেজ! Skin Rosy তে আসার জন্য ধন্যবাদ। যেকোনো সময় মেসেজ করবেন।',
                 ],
             ],
             [ // expiry

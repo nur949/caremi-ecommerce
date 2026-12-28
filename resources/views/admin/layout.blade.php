@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex, nofollow">
 <title>@yield('title', 'Dashboard') | {{ setting('site_name', config('app.name')) }} Admin</title>
 @if ($favicon = brand_favicon())
-<link rel="icon" href="{{ $favicon }}">
+<link rel="icon" type="image/png" href="{{ $favicon }}">
 @endif
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -15,21 +15,9 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/core@1.0.0/dist/css/tabler.min.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.snow.css">
 <link rel="stylesheet" href="{{ asset('assets/admin/admin.css') }}?v={{ filemtime(public_path('assets/admin/admin.css')) }}">
-{{-- Built only from validated #RRGGBB settings, so it is safe to print raw. --}}
-<style nonce="{{ $cspNonce ?? '' }}">{!! \App\Http\Controllers\Admin\AppearanceController::adminCss() !!}</style>
-@php $savedTheme = in_array(auth()->user()?->admin_theme, \App\Models\User::ADMIN_THEMES, true) ? auth()->user()->admin_theme : ''; @endphp
-{{-- Runs before the page paints so dark mode never flashes white. --}}
-<script nonce="{{ $cspNonce ?? '' }}">
-(function () {
-  var saved = @js($savedTheme), pref = saved || 'system';
-  try { pref = saved || localStorage.getItem('caremi-admin-theme') || 'system'; if (saved) { localStorage.setItem('caremi-admin-theme', saved); } } catch (e) {}
-  var dark = pref === 'dark' || (pref === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
-  document.documentElement.setAttribute('data-theme-pref', pref);
-  document.documentElement.setAttribute('data-bs-theme', dark ? 'dark' : 'light');
-  window.Apex = { chart: { background: 'transparent', foreColor: dark ? '#B9AEB3' : '#5B4E54' }, theme: { mode: dark ? 'dark' : 'light' },
-    grid: { borderColor: dark ? 'rgba(255,255,255,.08)' : '#F0E6E9' }, tooltip: { theme: dark ? 'dark' : 'light' } };
-})();
-</script>
+<style>
+{!! \App\Http\Controllers\Admin\AppearanceController::adminCss() !!}
+</style>
 @stack('head')
 </head>
 <body class="layout-fluid">
@@ -48,7 +36,7 @@
       </button>
       <h1 class="navbar-brand navbar-brand-autodark side-brand">
         <a href="{{ route('admin.dashboard') }}" class="text-decoration-none">
-          <span class="side-wordmark">{{ setting('site_name', 'Shohojkena') }}</span>
+          <span class="side-wordmark">{{ setting('site_name', 'Skin Rosy') }}</span>
           <span class="side-tag">Korean Skincare Admin</span>
         </a>
       </h1>
@@ -115,17 +103,21 @@
           @endif
 
           @if($adminUser->canSection('products'))
-          <li class="nav-item {{ $resActive('products') ? 'active' : '' }}">
-            <a class="nav-link" href="{{ route('admin.resource.index', 'products') }}">
+          @php
+            $isProductsActive = $resActive('products') || request()->routeIs('admin.products.*');
+            $isCreateActive = (request()->routeIs('admin.resource.create') && request()->route('resource') === 'products') || request()->routeIs('admin.products.create');
+            $isListActive = $isProductsActive && !$isCreateActive && !request()->routeIs('admin.products.import');
+          @endphp
+          <li class="nav-item dropdown {{ $isProductsActive ? 'active' : '' }}">
+            <a class="nav-link dropdown-toggle {{ $isProductsActive ? 'show' : '' }}" href="#navbar-products" data-bs-toggle="dropdown" data-bs-auto-close="false" role="button" aria-expanded="{{ $isProductsActive ? 'true' : 'false' }}">
               <span class="nav-link-icon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/></svg></span>
               <span class="nav-link-title">Products</span>
             </a>
-          </li>
-          <li class="nav-item {{ request()->routeIs('admin.products.import*') ? 'active' : '' }}">
-            <a class="nav-link" href="{{ route('admin.products.import') }}">
-              <span class="nav-link-icon">{!! icon('file-text') !!}</span>
-              <span class="nav-link-title">Import Products</span>
-            </a>
+            <div class="dropdown-menu {{ $isProductsActive ? 'show' : '' }}">
+              <a class="dropdown-item {{ $isListActive ? 'active' : '' }}" href="{{ route('admin.resource.index', 'products') }}">All Products</a>
+              <a class="dropdown-item {{ $isCreateActive ? 'active' : '' }}" href="{{ route('admin.resource.create', 'products') }}"><span class="badge bg-primary text-primary-fg me-2">+</span> Add Product</a>
+              <a class="dropdown-item {{ request()->routeIs('admin.products.import') ? 'active' : '' }}" href="{{ route('admin.products.import') }}">Import CSV</a>
+            </div>
           </li>
           @endif
 
@@ -171,7 +163,7 @@
           @endif
 
           @if($adminUser->canSection('sliders'))
-          @php $slOpen = $resActive('sliders', 'banners'); @endphp
+          @php $slOpen = $resActive('sliders', 'banners', 'looks'); @endphp
           <li class="nav-item dropdown {{ $slOpen ? 'active' : '' }}">
             <a class="nav-link dropdown-toggle {{ $slOpen ? 'show' : '' }}" href="#navbar-sliders" data-bs-toggle="dropdown" data-bs-auto-close="false" role="button" aria-expanded="{{ $slOpen ? 'true' : 'false' }}">
               <span class="nav-link-icon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 8h.01"/><path d="M3 6a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v12a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3v-12z"/><path d="M3 16l5 -5c.928 -.893 2.072 -.893 3 0l5 5"/><path d="M14 14l1 -1c.928 -.893 2.072 -.893 3 0l3 3"/></svg></span>
@@ -180,6 +172,7 @@
             <div class="dropdown-menu {{ $slOpen ? 'show' : '' }}">
               <a class="dropdown-item {{ $resActive('sliders') ? 'active' : '' }}" href="{{ route('admin.resource.index', 'sliders') }}">Hero slides</a>
               <a class="dropdown-item {{ $resActive('banners') ? 'active' : '' }}" href="{{ route('admin.resource.index', 'banners') }}">Promo banners</a>
+              <a class="dropdown-item {{ $resActive('looks') ? 'active' : '' }}" href="{{ route('admin.resource.index', 'looks') }}">Shop the look</a>
             </div>
           </li>
           @endif
@@ -275,7 +268,7 @@
           @endif
 
           @if($adminUser->canSection('storefront'))
-          @php $sfOpen = $resActive('home-sections', 'home-tiles', 'reels', 'articles', 'testimonials', 'store-locations', 'faqs'); @endphp
+          @php $sfOpen = $resActive('home-sections', 'reels', 'articles', 'testimonials', 'store-locations', 'faqs'); @endphp
           <li class="nav-item dropdown {{ $sfOpen ? 'active' : '' }}">
             <a class="nav-link dropdown-toggle {{ $sfOpen ? 'show' : '' }}" href="#navbar-storefront" data-bs-toggle="dropdown" data-bs-auto-close="false" role="button" aria-expanded="{{ $sfOpen ? 'true' : 'false' }}">
               <span class="nav-link-icon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21l18 0"/><path d="M3 7v1a3 3 0 0 0 6 0v-1m0 1a3 3 0 0 0 6 0v-1m0 1a3 3 0 0 0 6 0v-1h-18l2 -4h14l2 4"/><path d="M5 21l0 -10.15"/><path d="M19 21l0 -10.15"/><path d="M9 21v-4a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v4"/></svg></span>
@@ -283,7 +276,6 @@
             </a>
             <div class="dropdown-menu {{ $sfOpen ? 'show' : '' }}">
               <a class="dropdown-item {{ $resActive('home-sections') ? 'active' : '' }}" href="{{ route('admin.resource.index', 'home-sections') }}">Home product sections</a>
-              <a class="dropdown-item {{ $resActive('home-tiles') ? 'active' : '' }}" href="{{ route('admin.resource.index', 'home-tiles') }}">Home tiles</a>
               <a class="dropdown-item {{ $resActive('reels') ? 'active' : '' }}" href="{{ route('admin.resource.index', 'reels') }}">Beauty Reels</a>
               <a class="dropdown-item {{ $resActive('articles') ? 'active' : '' }}" href="{{ route('admin.resource.index', 'articles') }}">Beauty Journal</a>
               <a class="dropdown-item {{ $resActive('testimonials') ? 'active' : '' }}" href="{{ route('admin.resource.index', 'testimonials') }}">Testimonials</a>
@@ -310,40 +302,6 @@
             </div>
           </li>
 
-          @if($adminUser->canSection('customers'))
-          <li class="nav-item {{ request()->routeIs('admin.wholesale.*') ? 'active' : '' }}">
-            <a class="nav-link" href="{{ route('admin.wholesale.index') }}">
-              <span class="nav-link-icon">{!! icon('building') !!}</span>
-              <span class="nav-link-title">Wholesale Accounts</span>
-            </a>
-          </li>
-          @endif
-          @if($adminUser->canSection('settings'))
-          <li class="nav-item {{ request()->routeIs('admin.vendors.*', 'admin.vendor-payouts.*') ? 'active' : '' }}">
-            <a class="nav-link" href="{{ route('admin.vendors.index') }}">
-              <span class="nav-link-icon">{!! icon('store') !!}</span>
-              <span class="nav-link-title">Vendors</span>
-            </a>
-          </li>
-          @endif
-          <li class="nav-item {{ request()->routeIs('admin.ai-chats.*') ? 'active' : '' }}">
-            <a class="nav-link" href="{{ route('admin.ai-chats.index') }}">
-              <span class="nav-link-icon">{!! icon('sparkle') !!}</span>
-              <span class="nav-link-title">AI Sales Chat</span>
-            </a>
-          </li>
-          <li class="nav-item {{ $resActive('chat-answers') ? 'active' : '' }}">
-            <a class="nav-link" href="{{ route('admin.resource.index', 'chat-answers') }}">
-              <span class="nav-link-icon">{!! icon('headset') !!}</span>
-              <span class="nav-link-title">Chat Quick Answers</span>
-            </a>
-          </li>
-          <li class="nav-item {{ request()->routeIs('admin.security-log.*') ? 'active' : '' }}">
-            <a class="nav-link" href="{{ route('admin.security-log.index') }}">
-              <span class="nav-link-icon">{!! icon('shield-lock') !!}</span>
-              <span class="nav-link-title">Security Log</span>
-            </a>
-          </li>
           <li class="nav-item {{ request()->routeIs('admin.blocks.*') ? 'active' : '' }}">
             <a class="nav-link" href="{{ route('admin.blocks.index') }}">
               <span class="nav-link-icon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0 -18z"/><path d="M5.7 5.7l12.6 12.6"/></svg></span>
@@ -364,6 +322,7 @@
         </ul>
         <div class="side-foot">
           <a href="{{ route('home') }}" target="_blank" rel="noopener">{!! icon('globe') !!}<span>Online Store</span>{!! icon('arrow-up-right') !!}</a>
+          <a href="{{ route('shop') }}" target="_blank" rel="noopener">{!! icon('globe') !!}<span>View Website</span>{!! icon('arrow-up-right') !!}</a>
         </div>
       </div>
     </div>
@@ -380,17 +339,10 @@
         </form>
         @endif
         <div class="topbar-actions">
+          @if($adminUser->canSection('products'))
+          <a href="{{ route('admin.resource.create', 'products') }}" class="btn btn-sm btn-outline-primary d-none d-sm-inline-flex align-items-center gap-1">{!! icon('plus') !!} <span>Add Product</span></a>
+          @endif
           <a href="{{ route('home') }}" target="_blank" rel="noopener" class="btn-visit">Visit Store {!! icon('arrow-up-right') !!}</a>
-          <div class="dropdown">
-            <button type="button" class="topbar-bell" data-bs-toggle="dropdown" aria-label="Colour theme" data-theme-menu data-url="{{ route('admin.profile.theme') }}">
-              <span data-theme-icon="light">{!! icon('sun') !!}</span><span data-theme-icon="dark">{!! icon('moon') !!}</span><span data-theme-icon="system">{!! icon('monitor') !!}</span>
-            </button>
-            <div class="dropdown-menu dropdown-menu-end">
-              <button type="button" class="dropdown-item" data-theme-set="light">{!! icon('sun') !!} Light</button>
-              <button type="button" class="dropdown-item" data-theme-set="dark">{!! icon('moon') !!} Dark</button>
-              <button type="button" class="dropdown-item" data-theme-set="system">{!! icon('monitor') !!} Same as device</button>
-            </div>
-          </div>
           @if($adminUser->canSection('messages'))
           <a href="{{ route('admin.messages.index') }}" class="topbar-bell" aria-label="Messages{{ $unreadMessages ? ', '.$unreadMessages.' unread' : '' }}">{!! icon('bell') !!}@if($unreadMessages)<span class="bell-dot"></span>@endif</a>
           @endif
@@ -451,7 +403,7 @@
 
     <footer class="footer footer-transparent d-print-none">
       <div class="container-xl text-center text-secondary small">
-        {{ setting('site_name') }} Admin. Developed by Nur.
+        {{ setting('site_name') }} Admin. Developed by <a href="https://github.com/nur949" target="_blank" rel="noopener">Nur</a>
       </div>
     </footer>
   </div>

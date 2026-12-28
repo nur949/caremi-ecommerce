@@ -1,11 +1,11 @@
 <?php
 
 /*
-| Shohojkena demo catalogue. Product names, sizes and ingredient notes follow the
+| Skin Rosy demo catalogue. Product names, sizes and ingredient notes follow the
 | brands' own published descriptions; prices are placeholder BDT values for the
 | client to replace. Photos are Pexels stock (free licence), referenced by Pexels
 | photo id and downloaded by database/seeders/fetch-caremi-media.php. They are
-| placeholders until Shohojkena supplies its own product photography.
+| placeholders until Skin Rosy supplies its own product photography.
 */
 
 return [

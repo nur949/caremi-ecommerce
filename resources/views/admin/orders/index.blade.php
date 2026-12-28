@@ -83,7 +83,7 @@
 
 <form id="bulkForm" action="{{ route('admin.orders.bulk-status') }}" method="POST">
   @csrf
-  <div class="card mb-3 orders-bulk">
+  <div class="card mb-3">
     <div class="card-body py-2">
       <div class="row g-2 align-items-center">
         @if(auth()->user()->hasPerm('orders-status-change'))
@@ -158,7 +158,7 @@
 
   <div class="card">
     <div class="table-responsive">
-      <table class="table table-vcenter card-table orders-table">
+      <table class="table table-vcenter card-table">
         <thead>
           <tr>
             <th class="w-1"><input type="checkbox" class="form-check-input" onclick="document.querySelectorAll('.order-check').forEach(c => c.checked = this.checked)"></th>

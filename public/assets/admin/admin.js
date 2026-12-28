@@ -65,6 +65,27 @@
         });
     });
 
+    // Variations rows.
+    document.querySelectorAll('[data-variations]').forEach(function (wrap) {
+        wrap.addEventListener('click', function (e) {
+            if (e.target.closest('[data-var-remove]')) {
+                e.target.closest('tr.var-row').remove();
+            }
+            if (e.target.closest('[data-var-add]')) {
+                var tbody = wrap.querySelector('[data-var-rows]');
+                var tr = document.createElement('tr');
+                tr.className = 'var-row';
+                tr.innerHTML = '<td><input type="text" class="form-control form-control-sm" name="variations_name[]" placeholder="e.g. 50ml, Shade 21" required></td>' +
+                    '<td><input type="text" class="form-control form-control-sm font-monospace" name="variations_sku[]" placeholder="e.g. SR-SKU-01"></td>' +
+                    '<td><input type="number" step="0.01" class="form-control form-control-sm" name="variations_price[]" placeholder="Regular Price" required></td>' +
+                    '<td><input type="number" step="0.01" class="form-control form-control-sm" name="variations_sale[]" placeholder="Optional offer"></td>' +
+                    '<td><input type="number" class="form-control form-control-sm" name="variations_stock[]" placeholder="0"></td>' +
+                    '<td class="text-center"><button type="button" class="btn btn-sm btn-outline-danger btn-icon" data-var-remove aria-label="Remove">&times;</button></td>';
+                tbody.appendChild(tr);
+            }
+        });
+    });
+
     // Remove gallery images.
     document.querySelectorAll('[data-gallery-delete]').forEach(function (btn) {
         btn.addEventListener('click', function () {
@@ -143,13 +164,85 @@
             save(); draw();
         });
 
-        // A newly chosen photo shows up in the editor straight away.
+        // Auto-detect facial landmarks & product container
+        var runAutoDetect = function () {
+            var btn = box.querySelector('[data-hotspots-detect-btn]');
+            var detectUrl = btn ? btn.dataset.detectUrl : null;
+            if (!detectUrl) return;
+
+            var currentProductIds = pins.map(function (p) { return p.product_id; });
+            if (!currentProductIds.length && pick && pick.value) {
+                currentProductIds.push(Number(pick.value));
+            }
+
+            var fd = new FormData();
+            var csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
+            if (csrf) fd.append('_token', csrf);
+
+            if (file && file.files && file.files[0]) {
+                fd.append('image', file.files[0]);
+            } else if (img && img.src && !img.src.startsWith('data:') && !img.src.startsWith('blob:')) {
+                fd.append('image_path', img.src);
+            }
+
+            currentProductIds.forEach(function (id) {
+                fd.append('product_ids[]', id);
+            });
+
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1" role="status"></span> Detecting...';
+            }
+
+            fetch(detectUrl, {
+                method: 'POST',
+                body: fd,
+                headers: csrf ? { 'X-CSRF-TOKEN': csrf } : {}
+            })
+            .then(function (r) { return r.json(); })
+            .then(function (data) {
+                if (data.status === 'success') {
+                    if (data.pins && data.pins.length) {
+                        pins = data.pins;
+                    } else if (data.landmarks && pins.length) {
+                        var lm = data.landmarks;
+                        var slots = [lm.eye, lm.cheek, lm.lip, lm.bottle];
+                        pins.forEach(function (p, i) {
+                            var slot = slots[i % slots.length];
+                            if (slot) {
+                                p.x = slot.x;
+                                p.y = slot.y;
+                            }
+                        });
+                    }
+                    save();
+                    draw();
+                }
+            })
+            .catch(function (err) {
+                console.error('Landmark detection error:', err);
+            })
+            .finally(function () {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon"><path d="M12 3l1.5 5.5l5.5 1.5l-5.5 1.5l-1.5 5.5l-1.5 -5.5l-5.5 -1.5l5.5 -1.5z"/><path d="M19 16l1 3l3 1l-3 1l-1 3l-1 -3l-3 -1l3 -1z"/></svg> Auto-Detect Positions';
+                }
+            });
+        };
+
+        var detectBtn = box.querySelector('[data-hotspots-detect-btn]');
+        if (detectBtn) {
+            detectBtn.addEventListener('click', runAutoDetect);
+        }
+
+        // A newly chosen photo shows up in the editor straight away and auto-detects positions.
         var file = document.getElementById(box.dataset.source);
         if (file) file.addEventListener('change', function () {
             if (!file.files || !file.files[0]) return;
             img.src = URL.createObjectURL(file.files[0]);
             img.classList.remove('d-none');
             box.querySelector('[data-hotspots-empty]').classList.add('d-none');
+            setTimeout(runAutoDetect, 250);
         });
         draw();
     });
@@ -204,7 +297,7 @@
             return;
         }
         var pref = button.getAttribute('data-theme-set');
-        try { localStorage.setItem('caremi-admin-theme', pref); } catch (e) {}
+        try { localStorage.setItem('skinrosy-admin-theme', pref); } catch (e) {}
         var menu = document.querySelector('[data-theme-menu]');
         var token = document.querySelector('meta[name="csrf-token"]');
         var saved = menu && token ? fetch(menu.getAttribute('data-url'), {

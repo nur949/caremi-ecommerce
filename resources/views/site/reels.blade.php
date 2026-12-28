@@ -1,12 +1,12 @@
 @extends('layouts.site')
 @section('title', 'Beauty Reels')
-@section('description', 'Short skincare videos from Shohojkena: routines, textures and product demos you can shop in one tap.')
+@section('description', 'Short skincare videos from Skin Rosy: routines, textures and product demos you can shop in one tap.')
 @section('body_class', 'page-reels')
 @section('content')
 <section class="page-head">
     <div class="wrap">
         <nav class="crumbs" aria-label="Breadcrumb"><a href="{{ route('home') }}">Home</a><span aria-current="page">Beauty Reels</span></nav>
-        <h1>Shohojkena Beauty Reels</h1>
+        <h1>Skin Rosy Beauty Reels</h1>
         <p class="list-intro">See it. Love it. Shop it. Tap a video to play, and tap the product under it to shop.</p>
         @if (count($tags) > 1)
             <nav class="tabs tabs-link" aria-label="Filter reels">

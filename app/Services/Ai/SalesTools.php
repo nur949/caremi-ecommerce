@@ -32,7 +32,7 @@ class SalesTools
         $int = fn (string $d) => ['type' => 'INTEGER', 'description' => $d];
 
         return [
-            ['name' => 'search_products', 'description' => 'Search the Shohojkena catalogue. Use it before recommending or naming any product. Returns at most 6 products with live price and stock.',
+            ['name' => 'search_products', 'description' => 'Search the Skin Rosy catalogue. Use it before recommending or naming any product. Returns at most 6 products with live price and stock.',
                 'parameters' => ['type' => 'OBJECT', 'properties' => [
                     'query' => $str('Words to search: product type, brand or ingredient, in English, for example "toner", "COSRX", "centella sunscreen".'),
                     'concern' => $str('Skin concern slug, one of: '.implode(', ', Concern::active()->pluck('slug')->all())),

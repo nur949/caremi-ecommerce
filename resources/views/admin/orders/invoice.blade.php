@@ -45,7 +45,7 @@
         <div class="brand">
             @if (logo_url())<img src="{{ logo_url() }}" alt="">@endif
             <div>
-                <div class="name">{{ setting('site_name', 'Shohojkena') }}</div>
+                <div class="name">{{ setting('site_name', 'Skin Rosy') }}</div>
                 <div class="meta">{{ setting('address') }}<br>{{ setting('phone') }} {{ setting('email') ? ' / '.setting('email') : '' }}</div>
             </div>
         </div>
@@ -99,7 +99,7 @@
         <div class="grand"><span>{{ $order->payment_status === 'paid' ? 'Total paid' : 'Amount to collect' }}</span><span>{{ money($order->total) }}</span></div>
     </div>
 
-    <div class="foot">Thank you for shopping with {{ setting('site_name', 'Shohojkena') }}.</div>
+    <div class="foot">Thank you for shopping with {{ setting('site_name', 'Skin Rosy') }}.</div>
 </div>
 <script nonce="{{ $cspNonce ?? '' }}">document.getElementById('print-btn').addEventListener('click', () => window.print());</script>
 </body>

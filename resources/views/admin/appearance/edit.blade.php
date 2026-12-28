@@ -15,7 +15,7 @@
       <button type="button" class="seg-btn" data-pv="768px" title="Tablet">Tablet</button>
       <button type="button" class="seg-btn" data-pv="390px" title="Mobile">Mobile</button>
     </div>
-    <button type="submit" form="reset-form" class="btn btn-outline-secondary" onclick="return confirm('Go back to the original Shohojkena colours and fonts?')">{!! icon('refresh') !!} Reset</button>
+    <button type="submit" form="reset-form" class="btn btn-outline-secondary" onclick="return confirm('Go back to the original CareMi colours and fonts?')">{!! icon('refresh') !!} Reset</button>
     <button class="btn btn-primary">{!! icon('check') !!} Save Changes</button>
   </x-admin.head>
 
@@ -51,7 +51,7 @@
           <div class="col-sm-6"><label class="form-label" for="f-body">Body Font</label><select id="f-body" name="theme_font" class="form-select" data-font="--sans">@foreach (A::FONTS as $f)<option @selected(old('theme_font', setting('theme_font', 'Inter')) === $f)>{{ $f }}</option>@endforeach</select></div>
           <div class="col-sm-6"><label class="form-label" for="f-head">Heading Font</label><select id="f-head" name="theme_heading_font" class="form-select" data-font="--serif">@foreach (A::FONTS as $f)<option @selected(old('theme_heading_font', setting('theme_heading_font', 'Plus Jakarta Sans')) === $f)>{{ $f }}</option>@endforeach</select></div>
           <div class="col-sm-6"><label class="form-label" for="f-weight">Heading Style</label><select id="f-weight" name="theme_heading_weight" class="form-select">@foreach (A::WEIGHTS as $k => $l)<option value="{{ $k }}" @selected(old('theme_heading_weight', setting('theme_heading_weight', '700')) === (string) $k)>{{ $l }}</option>@endforeach</select></div>
-          <div class="col-sm-6"><label class="form-label" for="f-radius">Corners</label><select id="f-radius" name="theme_radius" class="form-select">@foreach (A::RADII as $k => $l)<option value="{{ $k }}" @selected(old('theme_radius', setting('theme_radius', '0')) === (string) $k)>{{ $l }}</option>@endforeach</select></div>
+          <div class="col-sm-6"><label class="form-label" for="f-radius">Corners</label><select id="f-radius" name="theme_radius" class="form-select">@foreach (A::RADII as $k => $l)<option value="{{ $k }}" @selected(old('theme_radius', setting('theme_radius', '8')) === (string) $k)>{{ $l }}</option>@endforeach</select></div>
         </div>
       </section>
 
@@ -64,7 +64,7 @@
       <section class="dcard">
         <h2 class="dcard-title with-ico">{!! icon('image') !!} Logo &amp; Favicon</h2>
         <div class="logo-row">
-          <span class="logo-box">@if (logo_url())<img src="{{ logo_url() }}" alt="Logo">@else<b>{{ setting('site_name', 'Shohojkena') }}</b>@endif</span>
+          <span class="logo-box">@if (logo_url())<img src="{{ logo_url() }}" alt="Logo">@else<b>{{ setting('site_name', 'CareMi') }}</b>@endif</span>
           <span class="logo-box sm">@if (brand_favicon())<img src="{{ brand_favicon() }}" alt="Favicon">@endif</span>
           <a href="{{ route('admin.settings', 'general') }}" class="btn btn-outline-secondary btn-sm">Change logo &amp; favicon</a>
         </div>

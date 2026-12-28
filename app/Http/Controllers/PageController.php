@@ -19,7 +19,14 @@ class PageController extends Controller
 {
     public function page(string $slug)
     {
-        $page = Page::where('slug', $slug)->where('is_active', true)->firstOrFail();
+        $page = Page::where('slug', $slug)->where('is_active', true)->first();
+        if (! $page && ($slug === 'why-skin-rosy' || $slug === 'why-caremi')) {
+            $fallbackSlug = $slug === 'why-skin-rosy' ? 'why-caremi' : 'why-skin-rosy';
+            $page = Page::where('slug', $fallbackSlug)->where('is_active', true)->first();
+        }
+        if (! $page) {
+            abort(404);
+        }
         $view = view()->exists('site.pages.'.$slug) ? 'site.pages.'.$slug : 'site.page';
 
         return view($view, compact('page'));

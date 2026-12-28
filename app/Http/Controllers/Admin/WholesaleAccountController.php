@@ -43,7 +43,7 @@ class WholesaleAccountController extends Controller
     {
         abort_unless($customer->wholesale_status, 404);
         $customer->forceFill(['wholesale_status' => 'approved', 'wholesale_note' => null, 'wholesale_approved_at' => now()])->save();
-        $this->tell($customer, 'Your '.setting('site_name', 'Shohojkena').' wholesale account is approved. Sign in to see wholesale prices: '.route('wholesale.dashboard'));
+        $this->tell($customer, 'Your '.setting('site_name', 'Skin Rosy').' wholesale account is approved. Sign in to see wholesale prices: '.route('wholesale.dashboard'));
 
         return back()->with('success', $customer->business_name.' can now buy at wholesale prices.');
     }

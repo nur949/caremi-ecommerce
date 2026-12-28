@@ -39,7 +39,7 @@
 
     {{-- Sign up --}}
     <div class="auth-pane" x-show="isRegister" @if ($mode !== 'register') style="display:none" @endif>
-        <h1 class="auth-title">Join {{ setting('site_name', 'Shohojkena') }}</h1>
+        <h1 class="auth-title">Join {{ setting('site_name', 'Skin Rosy') }}</h1>
         <p class="auth-sub">It takes less than a minute.</p>
         <form method="POST" action="{{ route('account.register.submit') }}" class="auth-form" x-data="ajaxSubmitGuard" x-on:submit="lock">
             @csrf

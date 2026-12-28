@@ -51,7 +51,7 @@
   </div>
   <div class="table-responsive">
     <table class="table table-vcenter card-table table-striped">
-      <thead><tr><th class="w-1">SL</th><th>Type</th><th>IP / Device ID</th><th>Reason</th><th>Source</th><th>Expires</th><th>Blocked At</th><th class="w-1">Action</th></tr></thead>
+      <thead><tr><th class="w-1">SL</th><th>Type</th><th>IP / Device ID</th><th>Reason</th><th>Blocked At</th><th class="w-1">Action</th></tr></thead>
       <tbody>
         @forelse($entries as $entry)
           <tr>
@@ -59,8 +59,6 @@
             <td><span class="badge bg-{{ $entry->type === 'ip' ? 'orange' : 'purple' }}-lt text-uppercase">{{ $entry->type }}</span></td>
             <td class="text-secondary" style="word-break:break-all">{{ $entry->value }}</td>
             <td class="text-uppercase">{{ $entry->reason }}</td>
-            <td><span class="badge {{ $entry->source === 'manual' ? 'bg-secondary-lt' : 'bg-red-lt' }}">{{ $entry->source === 'ai' ? 'AI' : ucfirst($entry->source ?? 'manual') }}</span>@if ($entry->hits > 1) <span class="small text-secondary">x{{ $entry->hits }}</span>@endif</td>
-            <td class="small {{ $entry->expires_at && $entry->expires_at->isPast() ? 'text-muted' : '' }}">{{ $entry->expires_at ? $entry->expires_at->timezone('Asia/Dhaka')->format('d M Y, h:i A').($entry->expires_at->isPast() ? ' (ended)' : '') : 'Never' }}</td>
             <td class="text-secondary">{{ $entry->created_at->format('d M Y, h:i A') }}</td>
             <td>
               <form action="{{ route('admin.blocks.destroy', $entry) }}" method="POST" onsubmit="return confirm('Unblock this entry?')">
@@ -70,7 +68,7 @@
             </td>
           </tr>
         @empty
-          <tr><td colspan="8" class="text-center text-secondary py-4">Nothing blocked</td></tr>
+          <tr><td colspan="6" class="text-center text-secondary py-4">Nothing blocked</td></tr>
         @endforelse
       </tbody>
     </table>
